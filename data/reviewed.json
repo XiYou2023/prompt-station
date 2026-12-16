@@ -1,0 +1,48 @@
+{
+  "items": [
+    {
+      "fingerprint": "bf2a6d6111215917",
+      "slug": "english_translator_and_improver_zh",
+      "title": "英语翻译和改进者",
+      "action": "rejected",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-16T06:12:44.262Z"
+    },
+    {
+      "fingerprint": "e80c965508c2d0f6",
+      "slug": "e80c965508c2d0f6",
+      "title": "按 Conventional Commits 规范生成 Git 提交信息",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-16T09:10:28.464Z",
+      "adoptedId": "p-20261216-02"
+    },
+    {
+      "fingerprint": "66ac41697705b0f3",
+      "slug": "66ac41697705b0f3",
+      "title": "讲座笔记助手：按考点、数字、案例分成三份清单整理",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-16T09:10:33.106Z",
+      "adoptedId": "p-20261216-03"
+    },
+    {
+      "fingerprint": "e7605b7b682e19c4",
+      "slug": "e7605b7b682e19c4",
+      "title": "Graphviz DOT 结构关系图生成",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-16T09:10:55.073Z",
+      "adoptedId": "p-20261216-04"
+    },
+    {
+      "fingerprint": "7d24c16a3632587b",
+      "slug": "7d24c16a3632587b",
+      "title": "AI 扮演不懂技术的客户来电，练完客服话术还给你打分",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-16T09:11:03.368Z",
+      "adoptedId": "p-20261216-05"
+    }
+  ]
+}

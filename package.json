@@ -1,0 +1,28 @@
+{
+  "name": "prompt-station",
+  "version": "0.1.0",
+  "private": true,
+  "description": "提示词加油站 —— 每天精选 5-8 条好提示词，专治「帮我做个PPT」",
+  "scripts": {
+    "dev": "next dev -p 3210",
+    "build": "next build",
+    "start": "next start -p 3210",
+    "typecheck": "tsc --noEmit",
+    "new-prompt": "node scripts/new-prompt.mjs",
+    "collect": "node scripts/collect.mjs",
+    "score": "node scripts/score.mjs",
+    "auto-approve": "node scripts/auto-approve.mjs",
+    "review": "next dev -p 3211"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.9.0"
+  }
+}

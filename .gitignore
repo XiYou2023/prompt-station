@@ -1,0 +1,20 @@
+# 依赖与构建产物
+node_modules/
+.next/
+out/
+.npm-cache/
+tsconfig.tsbuildinfo
+
+# 环境变量（含密钥，绝不入库）
+.env*
+!.env.example
+
+# 日志与系统文件
+*.log
+.DS_Store
+Thumbs.db
+
+# 本地临时备份（有 git 之后历史即备份，不需要再存快照）
+*.bak
+*.bak2
+*.bak.*

@@ -1,0 +1,575 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import type { PromptCard } from "@/lib/types";
+import type { QueueDay, QueueItem } from "@/lib/review-server";
+import { GOALS, MODEL_LABEL } from "@/lib/layers";
+
+const TOKEN_KEY = "prompt-station-review-token";
+/** 草稿本地备份：审 200 多条要跨好几个小时，刷新/关标签页不能把填了一半的卡丢掉 */
+const DRAFTS_KEY = "dsh-review-drafts";
+/** 审核人名字也记一下，省得每次刷新都重填 */
+const REVIEWER_KEY = "dsh-review-reviewer";
+
+interface Draft {
+  title: string;
+  oneLiner: string;
+  layer: PromptCard["layer"];
+  goal: PromptCard["goal"];
+  tags: string;
+  before: string;
+  after: string;
+  whyItWorks: string;
+  pitfalls: string;
+  score: string;
+}
+
+function draftOf(item: QueueItem): Draft {
+  return {
+    // 标题先用源站原文，人看一眼就知道要不要改名
+    title: item.title,
+    oneLiner: "",
+    layer: 1,
+    goal: "学习顾问",
+    tags: "",
+    before: "",
+    after: item.rawText,
+    whyItWorks: "",
+    pitfalls: "",
+    score: "4.0",
+  };
+}
+
+function splitLines(text: string): string[] {
+  return text
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+export default function ReviewClient({ days }: { days: QueueDay[] }) {
+  const [reviewer, setReviewer] = useState("");
+  const [token, setToken] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const [done, setDone] = useState<Record<string, "approved" | "rejected">>({});
+  const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState("");
+  /** 筛选：all=中英都列，zh=只看中文来源，en=只看英文来源；排序恒定中文在前 */
+  const [lang, setLang] = useState<"all" | "zh" | "en">("all");
+  /** 只看 AI 评分 ≥ minScore 的（默认全部；用滑杆/快捷档切换） */
+  const [minScore, setMinScore] = useState(0);
+  /**
+   * 是否隐藏「中文源里已有中文版」的英文卡。
+   * 中文库 chatgpt-prompts-chinese 是 f/prompts.chat 的翻译版，同一条提示词会以
+   * 「英文原版 + 中文译文」两条候选出现；审过中文版就不必再审英文那条。
+   * 默认隐藏，但数据没删，关掉开关就能看回来。
+   */
+  const [hideTranslated, setHideTranslated] = useState(true);
+  /**
+   * 本地草稿是否已载入。
+   * 必须用 state 而不是 ref 门控写回：恢复时 setState 要到下一轮渲染才生效，
+   * 若用 ref，写回的 effect 会在同一轮 commit 里用空值把刚恢复的 localStorage 覆盖掉。
+   */
+  const [restored, setRestored] = useState(false);
+
+  // 挂载后从 localStorage 恢复：审核人、口令、以及填了一半的草稿。
+  // 必须放在 effect 里而不是 useState 初值，否则 SSR 渲染的和浏览器里存的会不一致（hydration 报错）。
+  useEffect(() => {
+    try {
+      const r = localStorage.getItem(REVIEWER_KEY) ?? "";
+      const t = localStorage.getItem(TOKEN_KEY) ?? "";
+      const raw = localStorage.getItem(DRAFTS_KEY);
+      setReviewer(r);
+      setToken(t);
+      if (raw) {
+        const saved = JSON.parse(raw) as { drafts?: Record<string, Draft>; open?: string | null };
+        if (saved.drafts && Object.keys(saved.drafts).length > 0) setDrafts(saved.drafts);
+        if (saved.open) setOpen(saved.open);
+      }
+    } catch {
+      // localStorage 被禁用或数据损坏：当作没有草稿，不影响正常审核
+    }
+    setRestored(true);
+  }, []);
+
+  // 草稿变动就落盘（防抖 400ms，边打字边写 localStorage 会卡）
+  useEffect(() => {
+    if (!restored) return;
+    const t = setTimeout(() => {
+      try {
+        localStorage.setItem(DRAFTS_KEY, JSON.stringify({ drafts, open }));
+      } catch {
+        // 配额满了就算了，不影响当前会话
+      }
+    }, 400);
+    return () => clearTimeout(t);
+  }, [drafts, open, restored]);
+
+  useEffect(() => {
+    if (!restored) return;
+    try {
+      localStorage.setItem(REVIEWER_KEY, reviewer);
+    } catch {}
+  }, [reviewer, restored]);
+
+  useEffect(() => {
+    if (!restored) return;
+    try {
+      localStorage.setItem(TOKEN_KEY, token);
+    } catch {}
+  }, [token, restored]);
+
+  const ready = reviewer.trim().length > 0 && token.trim().length > 0;
+  /** 去重 + 剔除已处理的，但不做语言/分数筛选：语言档的计数要用它，才能恒定显示全量 */
+  const allQueue = useMemo(() => {
+    // 同一份候选可能连着几天都被采集到（指纹相同），跨天去重只留最新一天那条。
+    // 不去重会有两个后果：① 列表里同一条重复出现两次；
+    // ② 下面 queue.map 用 item.fingerprint 当 React key，重复 key 会让 React
+    //    渲染错位（控制台报 "Encountered two children with the same key"）。
+    const seen = new Set<string>();
+    return days
+      .flatMap((d) =>
+        d.items.filter((i) => !i.adopted && !i.rejected && !done[i.fingerprint]).map((i) => ({ day: d, item: i })),
+      )
+      .filter(({ item }) => {
+        if (seen.has(item.fingerprint)) return false;
+        seen.add(item.fingerprint);
+        return true;
+      });
+  }, [days, done]);
+  /** 可审的条目：隐藏开关打开时，滤掉「已有中文版」的英文卡 */
+  const visibleQueue = useMemo(
+    () => allQueue.filter(({ item }) => !(hideTranslated && item.zhVersionOf)),
+    [allQueue, hideTranslated],
+  );
+  const translatedCount = allQueue.length - visibleQueue.length;
+  const zhCount = visibleQueue.filter(({ item }) => item.zh).length;
+  const enCount = visibleQueue.length - zhCount;
+  /** 语言筛选后的结果：分数档的计数基于它，这样标签上的数字就是点下去真能看到的条数 */
+  const baseQueue = useMemo(
+    () => visibleQueue.filter(({ item }) => (lang === "all" ? true : lang === "zh" ? item.zh : !item.zh)),
+    [visibleQueue, lang],
+  );
+  const queue = useMemo(
+    () => baseQueue.filter(({ item }) => minScore <= 0 || (item.score ?? 0) >= minScore),
+    [baseQueue, minScore],
+  );
+  const scores = useMemo(() => baseQueue.map(({ item }) => item.score ?? -1), [baseQueue]);
+  const scoredCount = scores.filter((s) => s >= 0).length;
+  const highCount = scores.filter((s) => s >= 4).length;
+  const midCount = scores.filter((s) => s >= 3 && s < 4).length;
+  const lowCount = scores.filter((s) => s >= 0 && s < 3).length;
+  const unscoredCount = scores.filter((s) => s < 0).length;
+
+  function setDraft(fp: string, patch: Partial<Draft>) {
+    setDrafts((prev) => {
+      const base = prev[fp];
+      if (!base) return prev; // 只有展开过的条目才会有草稿
+      return { ...prev, [fp]: { ...base, ...patch } };
+    });
+  }
+
+  function openItem(item: QueueItem) {
+    setOpen(item.fingerprint);
+    setDrafts((prev) => (prev[item.fingerprint] ? prev : { ...prev, [item.fingerprint]: draftOf(item) }));
+  }
+
+  async function submit(item: QueueItem, action: "approved" | "rejected") {
+    if (!ready) {
+      setToast("先填审核人和口令");
+      return;
+    }
+    if (action === "approved") {
+      const d = drafts[item.fingerprint];
+      if (!d?.before.trim()) {
+        setToast("先展开这条并填写「新手原话（before）」才能上架");
+        return;
+      }
+      if (item.closeTo?.some((c) => c.similarity >= 0.9)) {
+        setToast("这条和已入库卡片高度近似，确定要重复上架吗？再点一次确认");
+        return;
+      }
+    }
+    setBusy(true);
+    try {
+      const d = drafts[item.fingerprint];
+      const payload =
+        action === "approved"
+          ? {
+              fingerprint: item.fingerprint,
+              reviewedBy: reviewer.trim(),
+              title: d?.title,
+              oneLiner: d?.oneLiner || undefined,
+              layer: d?.layer,
+              goal: d?.goal,
+              tags: d?.tags ? d.tags.split(/[,，、\s]+/).filter(Boolean) : [],
+              before: d?.before || undefined,
+              after: d?.after || undefined,
+              whyItWorks: d?.whyItWorks ? splitLines(d.whyItWorks) : [],
+              pitfalls: d?.pitfalls ? splitLines(d.pitfalls) : [],
+              score: d?.score ? Number(d.score) : undefined,
+            }
+          : { fingerprint: item.fingerprint, reviewedBy: reviewer.trim() };
+
+      const res = await fetch(`/api/review/${action === "approved" ? "approve" : "reject"}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-review-token": token.trim() },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string; id?: string };
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+      setDone((prev) => ({ ...prev, [item.fingerprint]: action }));
+      setToast(action === "approved" ? `已上架 ${data.id}` : "已驳回");
+    } catch (e) {
+      setToast(`失败：${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="wrap">
+      <section className="section">
+        <div className="section-head">
+          <div>
+            <h2 style={{ margin: 0 }}>候选审核</h2>
+            <p style={{ margin: "6px 0 0", color: "var(--ink-2)" }}>
+              这里是采集器抓回来、还没上架的提示词。只有你点「上架」，它才会出现在本站页面上；
+              驳回的只记一笔，不会删除候选文件，方便以后回看。
+            </p>
+          </div>
+          <div className="result-count">{queue.length} 条待审</div>
+        </div>
+
+        <div className="side-card" style={{ marginTop: 16 }}>
+          <h3>先选语言，再逐条过</h3>
+          <p className="kv" style={{ margin: "4px 0 10px" }}>
+            中文来源（chatgpt-prompts-chinese）能直接读懂，英文来源（f/prompts.chat）只需认主题、改写中文由你来填。
+            列表已按 AI 预评分从高到低排，先看分高的。
+          </p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {(
+              [
+                ["all", `全部 ${zhCount + enCount}`],
+                ["zh", `只看中文 ${zhCount}`],
+                ["en", `只看英文 ${enCount}`],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                className={`chip${lang === key ? " on" : ""}`}
+                aria-pressed={lang === key}
+                onClick={() => setLang(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="side-card" style={{ marginTop: 16 }}>
+          <h3>按 AI 预评分快速过</h3>
+          <p className="kv" style={{ margin: "4px 0 10px" }}>
+            评分来自 <code>node scripts/score.mjs</code> 的预评（0–5 分，越靠上优先看）。
+            分数 ≥3.8 的会由 <code>node scripts/auto-approve.mjs</code> 自动上架，卡片带「待人工确认」标记，
+            其中 before 与 pitfalls 是 AI 代填的，仍需人工复核。
+            当前待审里：已评 {scoredCount} 条（4 分以上 {highCount} · 3–4 分 {midCount} · 3 分以下 {lowCount}），未评 {unscoredCount} 条。
+          </p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {(
+              [
+                [0, `全部 ${baseQueue.length}`],
+                [3.8, `≥ 3.8 分 ${baseQueue.filter(({ item }) => (item.score ?? 0) >= 3.8).length}`],
+                [3.5, `≥ 3.5 分 ${baseQueue.filter(({ item }) => (item.score ?? 0) >= 3.5).length}`],
+                [3, `≥ 3.0 分 ${baseQueue.filter(({ item }) => (item.score ?? 0) >= 3).length}`],
+              ] as const
+            ).map(([v, label]) => (
+              <button
+                key={v}
+                type="button"
+                className={`chip${minScore === v ? " on" : ""}`}
+                aria-pressed={minScore === v}
+                onClick={() => setMinScore(v)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {unscoredCount > 0 ? (
+            <div className="kv" style={{ marginTop: 8, marginBottom: 0 }}>
+              还有 {unscoredCount} 条没评分，运行 <code>node scripts/score.mjs</code> 生成。
+            </div>
+          ) : null}
+        </div>
+
+        {translatedCount > 0 || !hideTranslated ? (
+          <div className="side-card" style={{ marginTop: 16 }}>
+            <h3>已翻译的英文卡</h3>
+            <p className="kv" style={{ margin: "4px 0 10px" }}>
+              中文库（chatgpt-prompts-chinese）是英文主库的翻译版，同一条提示词会以「英文原版 + 中文译文」两条候选进来。
+              审过中文版就不用再审英文那条，所以默认隐藏了 <b>{allQueue.filter(({ item }) => item.zhVersionOf).length}</b> 条。
+              数据没删，想看回来随时关掉。
+            </p>
+            <label className="filter-row" style={{ marginTop: 0, cursor: "pointer" }}>
+              <input
+                type="checkbox"
+                checked={hideTranslated}
+                onChange={(e) => setHideTranslated(e.target.checked)}
+                style={{ marginRight: 8 }}
+              />
+              <span className="filter-label" style={{ minWidth: 0 }}>
+                隐藏已有中文版的英文卡（当前已隐藏 {translatedCount} 条）
+              </span>
+            </label>
+          </div>
+        ) : null}
+
+        <div className="side-card" style={{ marginTop: 16 }}>
+          <h3>先填两样东西</h3>
+          <div className="filter-row" style={{ marginTop: 8 }}>
+            <label className="filter-label" htmlFor="reviewer">
+              审核人（会写进每张卡的 reviewedBy）
+            </label>
+            <input
+              id="reviewer"
+              className="search-box"
+              value={reviewer}
+              onChange={(e) => setReviewer(e.target.value)}
+              placeholder="比如 张三"
+            />
+          </div>
+          <div className="filter-row">
+            <label className="filter-label" htmlFor="review-token">
+              口令（启动时 REVIEW_TOKEN 环境变量的值，默认 local）
+            </label>
+            <input
+              id="review-token"
+              className="search-box"
+              type="password"
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+              placeholder="local"
+            />
+          </div>
+          <div className="kv" style={{ marginBottom: 0 }}>
+            不点按钮就什么都不会写盘。「踩坑」和「新手原话」没填的卡会被后端拒绝上架，这是收录标准里的硬要求。
+          </div>
+        </div>
+
+        {queue.length === 0 && !days.some((d) => d.items.length) ? (
+          <div className="empty" style={{ marginTop: 20 }}>
+            队列空了。今天没有待审候选，去跑一次 <code>node scripts/collect.mjs</code> 再回来刷新。
+          </div>
+        ) : null}
+        {queue.length === 0 && days.some((d) => d.items.length) ? (
+          <div className="empty" style={{ marginTop: 20 }}>
+            这个筛选下没有待审条目了，点上面的「全部」或换一个筛选看看。
+          </div>
+        ) : null}
+
+        {queue.map(({ day, item }) => {
+          const d = drafts[item.fingerprint];
+          const isOpen = open === item.fingerprint;
+          return (
+            <article className="card" key={item.fingerprint} style={{ marginTop: 16 }}>
+              <div className="card-body">
+                <div className="card-tags">
+                  <span className="tag-chip">{item.sourceName}</span>
+                  <span className="tag-chip">{item.zh ? "中文来源" : "英文来源"}</span>
+                  <span className="tag-chip">{day.label}</span>
+                  <span className="tag-chip">{item.license}</span>
+                  {item.zhVersionOf ? (
+                    <span className="tag-chip" style={{ background: "var(--brand)", color: "#fff" }}>
+                      已有中文版
+                    </span>
+                  ) : null}
+                </div>
+                <h3 className="card-title">{item.title}</h3>
+                {item.score !== undefined ? (
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 6 }}>
+                    <span
+                      className={`tag-chip${item.score >= 4 ? " on" : ""}`}
+                      style={item.score >= 4 ? { background: "var(--ink)", color: "#fff" } : undefined}
+                    >
+                      AI 评分 {item.score.toFixed(1)} / 5
+                    </span>
+                    {item.layer !== undefined ? <span className="tag-chip">L{item.layer}</span> : null}
+                    {item.goalGuess ? <span className="tag-chip">{item.goalGuess}</span> : null}
+                    {item.reason ? <span className="kv">AI 理由：{item.reason}</span> : null}
+                  </div>
+                ) : (
+                  <div className="kv" style={{ marginTop: 6 }}>
+                    还没评分（跑 <code>node scripts/score.mjs</code> 后刷新）
+                  </div>
+                )}
+                {item.dupInBatch?.length ? (
+                  <div className="kv" style={{ marginTop: 4 }}>
+                    同批近似：{item.dupInBatch.map((c) => `《${c.title.slice(0, 18)}》${Math.round(c.similarity * 100)}%`).join("；")}
+                    （模板撞脸，选一条即可）
+                  </div>
+                ) : null}
+                {item.closeTo?.length ? (
+                  <div className="kv" style={{ marginTop: 6, color: "var(--brand)" }}>
+                    近似已入库：{item.closeTo.map((c) => `${c.id}《${c.title}》（${Math.round(c.similarity * 100)}%）`).join("；")}
+                  </div>
+                ) : null}
+                <div className="kv">
+                  指纹 <code>{item.fingerprint}</code> · 原文 <a className="source-link" href={item.repo} target="_blank" rel="noreferrer">仓库 ↗</a>
+                </div>
+
+                <pre className="prompt-box" style={{ marginTop: 10 }}>
+                  {item.rawText}
+                </pre>
+
+                {isOpen ? (
+                  <div style={{ marginTop: 14 }}>
+                    <div className="filter-row">
+                      <label className="filter-label" htmlFor={`title-${item.fingerprint}`}>
+                        标题
+                      </label>
+                      <input
+                        id={`title-${item.fingerprint}`}
+                        className="search-box"
+                        value={d?.title ?? item.title}
+                        onChange={(e) => setDraft(item.fingerprint, { title: e.target.value })}
+                      />
+                    </div>
+                    <div className="filter-row">
+                      <label className="filter-label" htmlFor={`oneliner-${item.fingerprint}`}>
+                        一句话说清能帮你干什么
+                      </label>
+                      <input
+                        id={`oneliner-${item.fingerprint}`}
+                        className="search-box"
+                        value={d?.oneLiner ?? ""}
+                        onChange={(e) => setDraft(item.fingerprint, { oneLiner: e.target.value })}
+                        placeholder="不填就用标题兜底"
+                      />
+                    </div>
+                    <div className="filter-row">
+                      <label className="filter-label" htmlFor={`goal-${item.fingerprint}`}>
+                        目标分类
+                      </label>
+                      <select
+                        id={`goal-${item.fingerprint}`}
+                        className="search-box"
+                        value={d?.goal ?? "学习顾问"}
+                        onChange={(e) => setDraft(item.fingerprint, { goal: e.target.value as PromptCard["goal"] })}
+                      >
+                        {GOALS.map((g) => (
+                          <option key={g.key} value={g.key}>
+                            {g.emoji} {g.key}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="filter-row">
+                      <label className="filter-label" htmlFor={`layer-${item.fingerprint}`}>
+                        层级
+                      </label>
+                      <select
+                        id={`layer-${item.fingerprint}`}
+                        className="search-box"
+                        value={String(d?.layer ?? 1)}
+                        onChange={(e) =>
+                          setDraft(item.fingerprint, { layer: Number(e.target.value) as PromptCard["layer"] })
+                        }
+                      >
+                        {[0, 1, 2, 3, 4].map((n) => (
+                          <option key={n} value={n}>
+                            L{n}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="filter-row">
+                      <label className="filter-label" htmlFor={`before-${item.fingerprint}`}>
+                        新手原话（before，必填）
+                      </label>
+                      <input
+                        id={`before-${item.fingerprint}`}
+                        className="search-box"
+                        value={d?.before ?? ""}
+                        onChange={(e) => setDraft(item.fingerprint, { before: e.target.value })}
+                        placeholder="新手会怎么说这句话？"
+                      />
+                    </div>
+                    <div className="filter-row">
+                      <label className="filter-label" htmlFor={`pitfalls-${item.fingerprint}`}>
+                        踩坑（pitfalls，一行一条，必填）
+                      </label>
+                      <textarea
+                        id={`pitfalls-${item.fingerprint}`}
+                        className="search-box"
+                        rows={4}
+                        value={d?.pitfalls ?? ""}
+                        onChange={(e) => setDraft(item.fingerprint, { pitfalls: e.target.value })}
+                        placeholder="这条提示词在豆包/DeepSeek 上实际跑的时候，最容易出什么问题？"
+                      />
+                    </div>
+                    <div className="filter-row">
+                      <label className="filter-label" htmlFor={`why-${item.fingerprint}`}>
+                        为什么这样写有效（一行一条，可留空）
+                      </label>
+                      <textarea
+                        id={`why-${item.fingerprint}`}
+                        className="search-box"
+                        rows={3}
+                        value={d?.whyItWorks ?? ""}
+                        onChange={(e) => setDraft(item.fingerprint, { whyItWorks: e.target.value })}
+                      />
+                    </div>
+                    <div className="filter-row">
+                      <label className="filter-label" htmlFor={`tags-${item.fingerprint}`}>
+                        标签（逗号分隔，最多 4 个）
+                      </label>
+                      <input
+                        id={`tags-${item.fingerprint}`}
+                        className="search-box"
+                        value={d?.tags ?? ""}
+                        onChange={(e) => setDraft(item.fingerprint, { tags: e.target.value })}
+                      />
+                    </div>
+                    <div className="kv">上架后模型默认标 DeepSeek，可在 lib/prompts.ts 里补。</div>
+                  </div>
+                ) : null}
+
+                <div className="copy-bar" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                  <button className="btn" type="button" onClick={() => (isOpen ? setOpen(null) : openItem(item))}>
+                    {isOpen ? "收起" : "填写并上架"}
+                  </button>
+                  <button
+                    className="btn"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => submit(item, "rejected")}
+                  >
+                    驳回
+                  </button>
+                  {isOpen ? (
+                    <button className="btn" type="button" disabled={busy} onClick={() => submit(item, "approved")}>
+                      确认上架
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+
+      {toast ? (
+        <div className="toast" role="status" style={{ position: "fixed", bottom: 24, left: "50%" }}>
+          {toast}
+        </div>
+      ) : null}
+
+      <p className="kv" style={{ marginTop: 24 }}>
+        可用的模型标识：{Object.entries(MODEL_LABEL).map(([k, v]) => `${k}=${v}`).join("、")}
+      </p>
+    </main>
+  );
+}
