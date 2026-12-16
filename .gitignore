@@ -4,6 +4,8 @@ node_modules/
 out/
 .npm-cache/
 tsconfig.tsbuildinfo
+# Next 自动生成，内容随 dev/build 在 .next/dev 与 .next 之间切换
+next-env.d.ts
 
 # 环境变量（含密钥，绝不入库）
 .env*
