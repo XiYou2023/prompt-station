@@ -24,7 +24,8 @@ import {
 } from "./review";
 import type { Goal, Layer, ModelKey, PromptCard } from "./types";
 import { findCloseCards, findPairsAbove } from "./similarity";
-import { getPrompt, promptCardsForSimilarity } from "./prompts";
+import { getPrompt, promptCardsForSimilarity, prompts } from "./prompts";
+import { buildVersionIndex, findSuspectedUpdates } from "./version";
 
 const SCORES_DIR = path.join(process.cwd(), "data", "scores");
 
@@ -90,8 +91,11 @@ export interface QueueItem extends Candidate {
   goalGuess?: string;
   reason?: string;
   scoreTags?: string[];
-  /** 与已入库卡片的近似提示（跨上下文查重，仅供人判断） */
-  closeTo?: { id: string; title: string; similarity: number }[];
+  /**
+   * 与已入库卡片的近似提示（跨上下文查重，仅供人判断）。
+   * reason=anchor/text 时表示这条更像旧卡的新版本（同来源锚点 / 旧卡原文高度近似）。
+   */
+  closeTo?: { id: string; title: string; similarity: number; reason?: "anchor" | "text" }[];
   /** 与本批其它候选的近似提示（模板化撞脸，如同句式换个名词） */
   dupInBatch?: { title: string; similarity: number }[];
   /** 已在库里（同一指纹），不可再上架 */
@@ -131,6 +135,7 @@ export function buildQueue(date?: string): QueueDay[] {
   for (const entry of readReviewed().items) reviewed.set(entry.fingerprint, entry);
   const scores = readScores();
   const closeTargets = promptCardsForSimilarity();
+  const versionIndex = buildVersionIndex(prompts);
 
   // 先扫一遍所有候选：中文库是英文库的翻译版，同一条会以「英文原版 + 中文译文」出现。
   // 把中文版的 slug 底名收进集合，后面英文条目能对上就标成「已有中文版」。
@@ -149,7 +154,17 @@ export function buildQueue(date?: string): QueueDay[] {
     const items: QueueItem[] = (raw ?? []).map((c) => {
       const entry = reviewed.get(c.fingerprint);
       const sc = scores.get(c.fingerprint);
-      const closeTo = closeTargets.length ? findCloseCards(`${c.rawText}\n${c.title}`, closeTargets, 0.45, 2) : [];
+      const closeTo: NonNullable<QueueItem["closeTo"]> = closeTargets.length
+        ? findCloseCards(`${c.rawText}\n${c.title}`, closeTargets, 0.45, 2)
+        : [];
+      // 疑似新版（同来源锚点或旧卡原文高度近似）也并进对比列表，
+      // 即使相似度低于 0.45 也能在审核页对比并直接「更新旧卡 / 替换旧卡」。
+      for (const s of findSuspectedUpdates(c, versionIndex)) {
+        const hit = closeTo.find((x) => x.id === s.id);
+        if (hit) hit.reason = s.reason;
+        else closeTo.push({ id: s.id, title: s.title, similarity: s.similarity, reason: s.reason });
+      }
+      if (closeTo.length > 1) closeTo.sort((a, b) => b.similarity - a.similarity);
       const zh = hasChineseText(c.rawText);
       // 只标英文条目：中文条目的 slug 以 _zh 结尾，是「有翻译」的那一侧
       const zhVersionOf = !zh && zhBases.has(slugKey(c.title)) ? "chatgpt-prompts-chinese" : undefined;

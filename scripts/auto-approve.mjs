@@ -3,13 +3,15 @@
  *
  * 做什么：
  *   1. 扫 data/scores 全部日期，挑出 score >= 阈值（默认 3.8）的候选；
- *   2. 剔除已上架、已驳回、与库内卡片高度近似（相似度 >= 0.9）的；
+ *   2. 剔除已上架、已驳回、疑似已有卡的新版（同仓库同来源锚点，或旧卡原文相似度 >= 0.75）、
+ *      与库内卡片高度近似（相似度 >= 0.9）的；
  *   3. 让模型补齐 before / pitfalls / whyItWorks / oneLiner / tags；
  *   4. 调 lib/review-server.ts 的 approve() 真正上架——不复制它的校验逻辑。
  *
  * 边界（重要）：
  *   - 采集时被截断的原文（candidate.truncated === true）一律跳过，不上架：
  *     残缺的提示词复制到 AI 里就是残缺指令，页面上又看不出来，只能等重采；
+ *   - 疑似已有卡的新版一律不自动上架，留给人在审核页对比后「更新旧卡 / 替换旧卡」；
  *   - 上架的卡一律带 needsReview: ["before", "pitfalls"]，页面上标「待人工确认」，
  *     AI 补的 before 与 pitfalls 只是占位，人工必须复核后才能当真；
  *   - approve() 的两条硬规则（before 必填、pitfalls 至少一条）原样保留，不绕过；
@@ -218,15 +220,17 @@ async function main() {
 
   const { readScores, approve, isAdopted } = await import("../lib/review-server.ts");
   const { findCloseCards } = await import("../lib/similarity.ts");
-  const { promptCardsForSimilarity } = await import("../lib/prompts.ts");
+  const { promptCardsForSimilarity, prompts } = await import("../lib/prompts.ts");
+  const { buildVersionIndex, findSuspectedUpdates } = await import("../lib/version.ts");
   const { readReviewed } = await import("../lib/review.ts");
 
   const { scores, cands } = loadAll();
   const rejected = new Set(readReviewed().items.filter((e) => e.action === "rejected").map((e) => e.fingerprint));
   const existing = promptCardsForSimilarity();
+  const versionIndex = buildVersionIndex(prompts);
 
   const picked = [];
-  const skipped = { low: 0, adopted: 0, rejected: 0, noCand: 0, truncated: [], similar: [] };
+  const skipped = { low: 0, adopted: 0, rejected: 0, noCand: 0, truncated: [], suspected: [], similar: [] };
 
   for (const s of [...scores.values()].sort((a, b) => b.score - a.score)) {
     if (!(s.score >= minScore)) {
@@ -253,6 +257,13 @@ async function main() {
       skipped.truncated.push({ title: cand.title, len: cand.rawText.length });
       continue;
     }
+    // 疑似已有卡的新版（同来源锚点或旧卡原文高度近似）：不自动上架，
+    // 让人在审核页对比后决定「更新旧卡 / 替换旧卡」还是当新卡上架。
+    const suspects = findSuspectedUpdates(cand, versionIndex);
+    if (suspects.length) {
+      skipped.suspected.push({ title: cand.title, hit: suspects[0] });
+      continue;
+    }
     const close = findCloseCards(`${cand.rawText}\n${cand.title}`, existing, SIMILARITY_BLOCK, 1);
     if (close.length) {
       skipped.similar.push({ title: cand.title, hit: close[0] });
@@ -263,10 +274,14 @@ async function main() {
 
   console.log(`阈值 ${minScore} 分｜评分总数 ${scores.size}｜命中 ${picked.length} 条待上架`);
   console.log(
-    `跳过：低于阈值 ${skipped.low}｜已上架 ${skipped.adopted}｜已驳回 ${skipped.rejected}｜缺候选 ${skipped.noCand}｜原文截断 ${skipped.truncated.length}｜高度近似 ${skipped.similar.length}`,
+    `跳过：低于阈值 ${skipped.low}｜已上架 ${skipped.adopted}｜已驳回 ${skipped.rejected}｜缺候选 ${skipped.noCand}｜原文截断 ${skipped.truncated.length}｜疑似新版 ${skipped.suspected.length}｜高度近似 ${skipped.similar.length}`,
   );
   for (const x of skipped.truncated) {
     console.log(`  ✂ 截断跳过：${x.title.slice(0, 30)}（原文顶到 ${x.len} 字上限，等重采）`);
+  }
+  for (const x of skipped.suspected) {
+    const why = x.hit.reason === "anchor" ? "同来源锚点" : `旧卡原文相似 ${Math.round(x.hit.similarity * 100)}%`;
+    console.log(`  = 疑似新版跳过：${x.title.slice(0, 30)} ≈ ${x.hit.id}《${x.hit.title.slice(0, 24)}》（${why}）`);
   }
   for (const x of skipped.similar) {
     console.log(`  ~ 近似跳过：${x.title.slice(0, 30)} ≈ ${x.hit.id}《${x.hit.title.slice(0, 24)}》${Math.round(x.hit.similarity * 100)}%`);

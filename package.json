@@ -12,6 +12,7 @@
     "collect": "node scripts/collect.mjs",
     "score": "node scripts/score.mjs",
     "auto-approve": "node scripts/auto-approve.mjs",
+    "publish-review": "node scripts/publish-review.mjs",
     "review": "next dev -p 3211"
   },
   "dependencies": {

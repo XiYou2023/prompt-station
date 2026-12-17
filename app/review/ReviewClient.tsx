@@ -290,9 +290,14 @@ export default function ReviewClient({ days, compareCards }: { days: QueueDay[];
         setToast(problem);
         return;
       }
-      if (item.closeTo?.some((c) => c.similarity >= 0.9) && !confirmNew[item.fingerprint]) {
+      if (
+        (item.closeTo?.some((c) => c.similarity >= 0.9) || item.closeTo?.some((c) => c.reason)) &&
+        !confirmNew[item.fingerprint]
+      ) {
         setConfirmNew((prev) => ({ ...prev, [item.fingerprint]: true }));
-        setToast("这条和已入库卡片高度近似。确认要当新卡重复上架，再点一次「确认上架」；也可以在上面「更新旧卡 / 替换旧卡」里处理。");
+        setToast(
+          "这条疑似是已入库旧卡的新版或高度近似。确认要当新卡重复上架，再点一次「确认上架」；也可以在上面「更新旧卡 / 替换旧卡」里处理。",
+        );
         return;
       }
     }
@@ -506,7 +511,13 @@ export default function ReviewClient({ days, compareCards }: { days: QueueDay[];
           const isOpen = open === item.fingerprint;
           const compared = (item.closeTo ?? [])
             .map((close) => ({ close, old: compareCards.find((p) => p.id === close.id) }))
-            .filter((x): x is { close: { id: string; title: string; similarity: number }; old: PromptCard } => Boolean(x.old));
+            .filter(
+              (x): x is {
+                close: { id: string; title: string; similarity: number; reason?: "anchor" | "text" };
+                old: PromptCard;
+              } => Boolean(x.old),
+            );
+          const suspected = item.closeTo?.some((c) => c.reason) ?? false;
           return (
             <article className="card" key={item.fingerprint} style={{ marginTop: 16 }}>
               <div className="card-body">
@@ -518,6 +529,11 @@ export default function ReviewClient({ days, compareCards }: { days: QueueDay[];
                   {item.zhVersionOf ? (
                     <span className="tag-chip" style={{ background: "var(--brand)", color: "#fff" }}>
                       已有中文版
+                    </span>
+                  ) : null}
+                  {suspected ? (
+                    <span className="tag-chip" style={{ background: "var(--brand)", color: "#fff" }}>
+                      疑似新版
                     </span>
                   ) : null}
                 </div>
@@ -547,7 +563,18 @@ export default function ReviewClient({ days, compareCards }: { days: QueueDay[];
                 ) : null}
                 {item.closeTo?.length ? (
                   <div className="kv" style={{ marginTop: 6, color: "var(--brand)" }}>
-                    近似已入库：{item.closeTo.map((c) => `${c.id}《${c.title}》（${Math.round(c.similarity * 100)}%）`).join("；")}
+                    {suspected ? "疑似新版：" : "近似已入库："}
+                    {item.closeTo
+                      .map((c) => {
+                        const why =
+                          c.reason === "anchor"
+                            ? "同来源锚点"
+                            : c.reason === "text"
+                              ? `旧卡原文相似 ${Math.round(c.similarity * 100)}%`
+                              : `${Math.round(c.similarity * 100)}%`;
+                        return `${c.id}《${c.title}》（${why}）`;
+                      })
+                      .join("；")}
                   </div>
                 ) : null}
                 <div className="kv">
@@ -694,12 +721,20 @@ export default function ReviewClient({ days, compareCards }: { days: QueueDay[];
                       <div className="side-card" style={{ marginTop: 14 }}>
                         <h3>和已入库旧卡对比</h3>
                         <p className="kv" style={{ margin: "4px 0 10px" }}>
-                          这条和库里已有卡相似。可以原地更新旧卡（保留 id 和链接），或替换旧卡（旧卡下架，旧详情链接跳转到新卡）。
+                          {compared.some((c) => c.close.reason)
+                            ? "这条被识别为已入库旧卡的疑似新版（同来源或旧卡原文高度近似）。"
+                            : "这条和库里已有卡相似。"}
+                          可以原地更新旧卡（保留 id 和链接），或替换旧卡（旧卡下架，旧详情链接跳转到新卡）。
                         </p>
                         {compared.map(({ close, old }) => (
                           <div key={old.id} style={{ marginTop: 12 }}>
                             <div className="kv" style={{ marginBottom: 6 }}>
-                              旧卡 {old.id}《{old.title}》· 相似度 {Math.round(close.similarity * 100)}%
+                              旧卡 {old.id}《{old.title}》·{" "}
+                              {close.reason === "anchor"
+                                ? "同来源，疑似新版"
+                                : close.reason === "text"
+                                  ? `旧卡原文相似 ${Math.round(close.similarity * 100)}%`
+                                  : `相似度 ${Math.round(close.similarity * 100)}%`}
                               {old.version ? ` · v${old.version}` : ""}
                               {old.updatedAt ? ` · 更新于 ${old.updatedAt}` : ""}
                             </div>
