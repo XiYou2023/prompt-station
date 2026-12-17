@@ -43,6 +43,321 @@
       "reviewedBy": "AI 自动审核",
       "reviewedAt": "2026-12-16T09:11:03.368Z",
       "adoptedId": "p-20261216-05"
+    },
+    {
+      "fingerprint": "e45a15116a089a8a",
+      "slug": "e45a15116a089a8a",
+      "title": "自然语言转生产级 SQL 查询生成器",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:30:35.409Z",
+      "adoptedId": "p-20261217-01"
+    },
+    {
+      "fingerprint": "59f5501b1dfcb0ad",
+      "slug": "59f5501b1dfcb0ad",
+      "title": "高端美妆杂志大片四格拍摄规格",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:30:42.852Z",
+      "adoptedId": "p-20261217-02"
+    },
+    {
+      "fingerprint": "2500089381076df6",
+      "slug": "2500089381076df6",
+      "title": "年龄分层类比讲解器",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:31:00.175Z",
+      "adoptedId": "p-20261217-03"
+    },
+    {
+      "fingerprint": "18858fa257e67f50",
+      "slug": "18858fa257e67f50",
+      "title": "决策过滤器：四步逼出一个有依据的选择",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:31:06.223Z",
+      "adoptedId": "p-20261217-04"
+    },
+    {
+      "fingerprint": "7ad45386fe248c50",
+      "slug": "7ad45386fe248c50",
+      "title": "等距微缩城市立体模型：按城市自动匹配气候与街景",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:31:14.090Z",
+      "adoptedId": "p-20261217-05"
+    },
+    {
+      "fingerprint": "d9ad97f2e7311e68",
+      "slug": "d9ad97f2e7311e68",
+      "title": "保留原意的清晰改写器",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:31:34.003Z",
+      "adoptedId": "p-20261217-06"
+    },
+    {
+      "fingerprint": "e00c5f4c83fe1d5f",
+      "slug": "e00c5f4c83fe1d5f",
+      "title": "超写实 3D 地标微缩模型图生成模板",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:31:41.447Z",
+      "adoptedId": "p-20261217-07"
+    },
+    {
+      "fingerprint": "f63e6e215afae1fe",
+      "slug": "f63e6e215afae1fe",
+      "title": "BibTeX 参考文献统一格式化",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:31:47.145Z",
+      "adoptedId": "p-20261217-08"
+    },
+    {
+      "fingerprint": "0cc2b77caa4adf95",
+      "slug": "0cc2b77caa4adf95",
+      "title": "商业美食摄影图生成提示词",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:32:13.718Z",
+      "adoptedId": "p-20261217-09"
+    },
+    {
+      "fingerprint": "e1dfa5151cf542dd",
+      "slug": "e1dfa5151cf542dd",
+      "title": "产品爆炸图技术信息图生成提示词",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:32:19.962Z",
+      "adoptedId": "p-20261217-10"
+    },
+    {
+      "fingerprint": "8fe831681b54c3a1",
+      "slug": "8fe831681b54c3a1",
+      "title": "人像换场景：坐牙科椅就诊照（保脸保身份）",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:32:28.470Z",
+      "adoptedId": "p-20261217-11"
+    },
+    {
+      "fingerprint": "208cce72d2602e3a",
+      "slug": "208cce72d2602e3a",
+      "title": "旅行行程规划师：按天排早中晚并附打包清单",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:32:34.442Z",
+      "adoptedId": "p-20261217-12"
+    },
+    {
+      "fingerprint": "5a4a5e905077a397",
+      "slug": "5a4a5e905077a397",
+      "title": "照片转超写实手工黏土半身像生成模板",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:32:41.340Z",
+      "adoptedId": "p-20261217-13"
+    },
+    {
+      "fingerprint": "cc277666770de61c",
+      "slug": "cc277666770de61c",
+      "title": "开发任务完成报告模板：让 AI 交代改了什么、为什么、留下什么技术债",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:32:48.533Z",
+      "adoptedId": "p-20261217-14"
+    },
+    {
+      "fingerprint": "51c573e12d45efd9",
+      "slug": "51c573e12d45efd9",
+      "title": "把照片转成《辛普森一家》经典剧照",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:32:55.688Z",
+      "adoptedId": "p-20261217-15"
+    },
+    {
+      "fingerprint": "d5408c9cb4cedfdd",
+      "slug": "d5408c9cb4cedfdd",
+      "title": "上传照片生成企业工牌证件照",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:33:03.338Z",
+      "adoptedId": "p-20261217-16"
+    },
+    {
+      "fingerprint": "e80f7a7f0058e4c8",
+      "slug": "e80f7a7f0058e4c8",
+      "title": "生成文化融合版超级英雄院线电影海报",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:33:10.991Z",
+      "adoptedId": "p-20261217-17"
+    },
+    {
+      "fingerprint": "7102a8f30ca739e9",
+      "slug": "7102a8f30ca739e9",
+      "title": "清理 AI 输出中的符号噪声与重复内容",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:33:17.425Z",
+      "adoptedId": "p-20261217-18"
+    },
+    {
+      "fingerprint": "2de1923ac50f091e",
+      "slug": "2de1923ac50f091e",
+      "title": "把真人照片改造成90年代俄式犯罪片持枪镜头",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:33:23.979Z",
+      "adoptedId": "p-20261217-19"
+    },
+    {
+      "fingerprint": "e2aeb5dc4a81f23a",
+      "slug": "e2aeb5dc4a81f23a",
+      "title": "商务职业形象照生成（男女自动换装）",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:33:32.765Z",
+      "adoptedId": "p-20261217-20"
+    },
+    {
+      "fingerprint": "696ea4d2b6027a2e",
+      "slug": "696ea4d2b6027a2e",
+      "title": "AI 智能体安全评估清单：按五类应用逐项列风险点",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:33:40.366Z",
+      "adoptedId": "p-20261217-21"
+    },
+    {
+      "fingerprint": "063660f27af01377",
+      "slug": "063660f27af01377",
+      "title": "4-D 提示词优化法：拆解、诊断、开发、交付",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:33:46.271Z",
+      "adoptedId": "p-20261217-22"
+    },
+    {
+      "fingerprint": "0c03a0e80b7bd999",
+      "slug": "0c03a0e80b7bd999",
+      "title": "时尚人像镜面自拍生图提示词（JSON 结构化）",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:33:54.455Z",
+      "adoptedId": "p-20261217-23"
+    },
+    {
+      "fingerprint": "9c96cbab430a22ce",
+      "slug": "9c96cbab430a22ce",
+      "title": "按十项标准评审学术论文并输出改进建议",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:34:02.240Z",
+      "adoptedId": "p-20261217-24"
+    },
+    {
+      "fingerprint": "a0aa911aed627a22",
+      "slug": "a0aa911aed627a22",
+      "title": "按谷歌前10结果生成2000字SEO文章大纲与关键词清单",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:34:08.397Z",
+      "adoptedId": "p-20261217-25"
+    },
+    {
+      "fingerprint": "b9b34086d98f47dd",
+      "slug": "b9b34086d98f47dd",
+      "title": "编码代理两阶段工作流：先摸清项目再拆原子 TODO",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:34:14.339Z",
+      "adoptedId": "p-20261217-26"
+    },
+    {
+      "fingerprint": "911319ef69e6a18a",
+      "slug": "911319ef69e6a18a",
+      "title": "生成「与指定球星在球场边合影」的写实照片提示词",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:34:22.740Z",
+      "adoptedId": "p-20261217-27"
+    },
+    {
+      "fingerprint": "6a1d8c427e736aae",
+      "slug": "6a1d8c427e736aae",
+      "title": "UI 截图眼动热力图预测生成器",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:34:29.532Z",
+      "adoptedId": "p-20261217-28"
+    },
+    {
+      "fingerprint": "42ad6df0bbd1c8e4",
+      "slug": "42ad6df0bbd1c8e4",
+      "title": "自拍转黑白黑色电影风人像（低调打光·纯黑背景）",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:34:36.602Z",
+      "adoptedId": "p-20261217-29"
+    },
+    {
+      "fingerprint": "bc40dd67fe05b69a",
+      "slug": "bc40dd67fe05b69a",
+      "title": "资深提示词工程师：把模糊需求改写成结构化提示词",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:34:42.979Z",
+      "adoptedId": "p-20261217-30"
+    },
+    {
+      "fingerprint": "0e6b2676699a7b43",
+      "slug": "0e6b2676699a7b43",
+      "title": "把 PDF 论文逐节转成 MATLAB 代码并配讲解",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:34:51.193Z",
+      "adoptedId": "p-20261217-31"
+    },
+    {
+      "fingerprint": "a9d172d0f79ba745",
+      "slug": "a9d172d0f79ba745",
+      "title": "医院合作内部项目提案撰写（含痛点分析与资源需求）",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:34:57.962Z",
+      "adoptedId": "p-20261217-32"
+    },
+    {
+      "fingerprint": "7708557830b52b49",
+      "slug": "7708557830b52b49",
+      "title": "儿童苹果认知故事创作模板",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:35:01.587Z",
+      "adoptedId": "p-20261217-33"
+    },
+    {
+      "fingerprint": "b3f603903ca68053",
+      "slug": "b3f603903ca68053",
+      "title": "LinkedIn 评论生成器：先反问 3–5 个问题，再给三种风格选项",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:35:09.182Z",
+      "adoptedId": "p-20261217-34"
+    },
+    {
+      "fingerprint": "42e09f170a2e20fa",
+      "slug": "42e09f170a2e20fa",
+      "title": "面向外国游客的 AI 导游 App 商业计划书",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-17T02:35:15.941Z",
+      "adoptedId": "p-20261217-35"
     }
   ]
 }

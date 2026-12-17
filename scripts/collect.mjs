@@ -10,6 +10,8 @@
  *   2. 抓不到就跳过并告警：单源失败只打 ✗，不让整条流水线挂掉；
  *   3. 只碰开源来源：GitHub 开源仓库 + 官方文档，不抓社交平台（反爬 + 版权灰区）；
  *   4. 原文可溯源：每条候选都带 repo / url / license / rawText。
+ *   5. 跨天不重复：已出现在其它日期候选文件里的指纹不再收录，从源里继续往后取新条目
+ *      ——否则每天都是同一批置顶候选。
  *
  * 用法：
  *   node scripts/collect.mjs                  # 抓全部来源
@@ -290,6 +292,20 @@ async function main() {
   const dry = Boolean(arg("dry", false));
   const fetchedAt = new Date().toISOString().slice(0, 10);
 
+  // 往期候选指纹：同一个源内容不变，每天重跑只会捞到同一批置顶条目，
+  // 所以跳过历史已收录的，继续往后取新条目（本次运行内仍按源内去重）。
+  const seenBefore = new Set();
+  if (fs.existsSync(OUT_DIR)) {
+    for (const f of fs.readdirSync(OUT_DIR)) {
+      if (f === `${fetchedAt}.json` || !/^\d{4}-\d{2}-\d{2}\.json$/.test(f)) continue;
+      try {
+        for (const it of JSON.parse(fs.readFileSync(path.join(OUT_DIR, f), "utf8"))) seenBefore.add(it.fingerprint);
+      } catch {
+        // 个别日期文件坏了不影响本次采集
+      }
+    }
+  }
+
   const collected = [];
   const report = [];
   for (const source of SOURCES) {
@@ -300,20 +316,24 @@ async function main() {
       const seen = new Set();
       const kept = [];
       for (const item of items) {
-        if (seen.has(item.fingerprint)) continue;
+        if (seen.has(item.fingerprint) || seenBefore.has(item.fingerprint)) continue;
         seen.add(item.fingerprint);
         kept.push(item);
         if (kept.length >= limit) break;
       }
       if (kept.length === 0) {
-        // 抓到了但解析不出东西（多半是页面改成了 JS 渲染），也要明确告警
-        report.push({ source, ok: false, count: 0, warn: `抓取成功但解析出 0 条（${new URL(url).host}）` });
+        // 抓到了但解析不出东西（多半是页面改成了 JS 渲染），或这一源已经采空，都要明确告警
+        const warn =
+          items.length === 0
+            ? `抓取成功但解析出 0 条（${new URL(url).host}）`
+            : `抓取成功但 ${items.length} 条均已采集过，无新增（${new URL(url).host}）`;
+        report.push({ source, ok: false, fetched: true, count: 0, warn });
         continue;
       }
       collected.push(...kept);
-      report.push({ source, ok: true, count: kept.length, host: new URL(url).host });
+      report.push({ source, ok: true, fetched: true, count: kept.length, host: new URL(url).host });
     } catch (e) {
-      report.push({ source, ok: false, count: 0, error: e.message });
+      report.push({ source, ok: false, fetched: false, count: 0, error: e.message });
     }
   }
 
@@ -339,17 +359,20 @@ async function main() {
     else console.error(`✗ ${r.source.name}：${r.error}`);
   }
   const okCount = report.filter((r) => r.ok).length;
+  const fetchedCount = report.filter((r) => r.fetched).length;
   console.log(
-    `\n${dry ? "[dry] " : ""}本次新增 ${collected.length} 条，候选文件累计 ${merged.length} 条` +
+    `\n${dry ? "[dry] " : ""}本次净增 ${merged.length - prev.length} 条，候选文件累计 ${merged.length} 条` +
       (dry ? "（未写盘）" : `（${path.relative(ROOT, outFile)}）`),
   );
 
-  // 退出码只反映「有没有可用来源」：单源失败不算整体失败，但一个源都抓不到要能被 CI 或调度发现
-  if (okCount === 0) {
+  // 退出码只反映「有没有抓取成功的来源」；采空无新增是正常状态，不算失败
+  if (fetchedCount === 0) {
     console.error("\n没有任何来源抓取成功，请检查网络或镜像可用性。");
     process.exitCode = 1;
+  } else if (okCount === 0) {
+    console.log("\n本次没有新增候选（来源均已采集过或解析为空）。");
   } else if (okCount < report.length) {
-    console.warn(`\n有 ${report.length - okCount} 个来源失败，已跳过；其余来源正常。`);
+    console.warn(`\n有 ${report.length - okCount} 个来源本次无新增或失败（见上）；其余来源正常。`);
   }
 }
 
