@@ -16,7 +16,7 @@ export type ModelKey = "deepseek" | "doubao" | "gpt" | "claude" | "kimi" | "tong
 export type ReviewStatus = "draft" | "approved" | "rejected" | "superseded";
 
 /** AI 生成时需要人工复核的字段：由人确认或补齐后才允许上架 */
-export type NeedsReview = "before" | "pitfalls";
+export type NeedsReview = "before" | "pitfalls" | "whyItWorks";
 
 /**
  * 每张卡都要能自证：这条提示词是从哪拉下来的、当时原文长什么样。

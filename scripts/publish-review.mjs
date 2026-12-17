@@ -75,8 +75,30 @@ console.log(`\n已提交：${commit.split("\n")[0]}`);
 console.log("注：data/card-history/ 为本地版本快照，不入库；线上展示以 prompts.ts 为准。");
 
 if (push) {
+  let upstream = "";
+  try {
+    upstream = git(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"]);
+  } catch {
+    console.error("当前分支没有上游分支，请先手动执行一次 git push -u origin <branch>，再用 --push。");
+    process.exit(1);
+  }
+  const aheadFiles = git(["log", "--name-only", "--pretty=format:", "@{u}..HEAD"])
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const outside = [...new Set(aheadFiles)].filter((f) => !FILES.includes(f));
+  if (outside.length) {
+    console.error(
+      `拒绝推送：本地还有未推送提交改动了审核数据以外的文件：${outside.join(", ")}。请先处理这些提交再发布。`,
+    );
+    process.exit(1);
+  }
+  if (aheadFiles.length === 0) {
+    console.log("没有需要推送的新提交。");
+    process.exit(0);
+  }
   console.log(`\n推送 ${branch} …`);
-  console.log(git(["push"]) || "已推送。");
+  console.log(git(["push", upstream.split("/")[0] || "origin", branch]) || "已推送。");
   console.log("推送完成：若账号已接入 Vercel 等自动部署，稍候线上会更新。");
 } else {
   console.log(`下一步：git push（或 node scripts/publish-review.mjs --apply --push）触发线上部署。`);

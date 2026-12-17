@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const card = getPrompt(id);
-  if (!card) return { title: "提示词不存在" };
+  if (!card || (card.reviewStatus ?? "approved") !== "approved") return { title: "提示词不存在" };
   return {
     title: `${card.title} · 提示词加油站`,
     description: card.oneLiner,
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function PromptDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const card = getPrompt(id);
-  if (!card) {
+  if (!card || card.reviewStatus === "draft" || card.reviewStatus === "rejected") {
     return (
       <main className="wrap">
         <div className="empty">
@@ -43,7 +43,19 @@ export default async function PromptDetailPage({ params }: { params: Promise<{ i
       seen.add(cur.id);
       cur = getPrompt(cur.supersededBy);
     }
-    if (cur && cur.id !== card.id) redirect(`/prompt/${cur.id}`);
+    if (cur && cur.reviewStatus === "approved" && cur.id !== card.id) redirect(`/prompt/${cur.id}`);
+  }
+  if ((card.reviewStatus ?? "approved") !== "approved") {
+    return (
+      <main className="wrap">
+        <div className="empty">
+          没找到这条提示词，可能已经下线了。{" "}
+          <Link href="/library" style={{ color: "var(--brand-ink)" }}>
+            回提示词库看看 →
+          </Link>
+        </div>
+      </main>
+    );
   }
 
   const layer = LAYERS[card.layer];
@@ -127,6 +139,11 @@ export default async function PromptDetailPage({ params }: { params: Promise<{ i
           ) : null}
 
           <h2 className="block-title">为什么这样写有效</h2>
+          {card.needsReview?.includes("whyItWorks") ? (
+            <p className="kv" style={{ color: "#8a5a00", marginBottom: 8 }}>
+              ⚠️ 下面这些「为什么有效」由 AI 预填，尚未经人工确认。
+            </p>
+          ) : null}
           <ul className="bullet-list">
             {card.whyItWorks.map((w) => (
               <li key={w}>{w}</li>

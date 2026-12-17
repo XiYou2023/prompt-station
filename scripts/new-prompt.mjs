@@ -11,7 +11,7 @@ const iso = `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6, 8)}`;
 
 const skeleton = `{
   id: "p-${ymd}-XX",
-  title: "${title}",
+  title: ${JSON.stringify(title)},
   oneLiner: "一句话说清这条能帮你干成什么。",
   layer: 1,
   goal: "写作文案",

@@ -16,11 +16,32 @@ type SortKey = (typeof SORTS)[number]["key"];
  * 冷启动阶段卡片数量少，搜索与筛选在前端做：
  * 切换条件只切卡的 is-hidden，卡片不重挂载，滚动位置与状态都能保留。
  */
-export default function PromptLibrary({ cards }: { cards: PromptCard[] }) {
-  const [goal, setGoal] = useState<string>("全部");
-  const [layer, setLayer] = useState<"全部" | Layer>("全部");
-  const [sort, setSort] = useState<SortKey>("score");
-  const [query, setQuery] = useState("");
+export default function PromptLibrary({
+  cards,
+  initialGoal = "全部",
+  initialLayer = "全部",
+  initialSort = "score",
+  initialQuery = "",
+}: {
+  cards: PromptCard[];
+  initialGoal?: string;
+  initialLayer?: string;
+  initialSort?: string;
+  initialQuery?: string;
+}) {
+  const goalRaw = initialGoal.trim();
+  const validGoal = GOALS.some((g) => g.key === goalRaw) ? goalRaw : "全部";
+  const layerRaw = initialLayer.trim();
+  const layerNum = Number(layerRaw);
+  const validLayer: "全部" | Layer =
+    layerRaw !== "" && layerRaw !== "全部" && Number.isInteger(layerNum) && layerNum >= 0 && layerNum <= 4
+      ? (layerNum as Layer)
+      : "全部";
+  const validSort: SortKey = SORTS.some((s) => s.key === initialSort) ? (initialSort as SortKey) : "score";
+  const [goal, setGoal] = useState<string>(validGoal);
+  const [layer, setLayer] = useState<"全部" | Layer>(validLayer);
+  const [sort, setSort] = useState<SortKey>(validSort);
+  const [query, setQuery] = useState(initialQuery.slice(0, 200));
 
   // 搜得到的字段：标题、一句话说明、标签、before、after 正文、要点与踩坑
   const searchBlob = useMemo(() => {
@@ -89,6 +110,7 @@ export default function PromptLibrary({ cards }: { cards: PromptCard[] }) {
           <button
             type="button"
             className={goal === "全部" ? "chip on" : "chip"}
+            aria-pressed={goal === "全部"}
             onClick={() => setGoal("全部")}
           >
             全部
@@ -98,6 +120,7 @@ export default function PromptLibrary({ cards }: { cards: PromptCard[] }) {
               key={g.key}
               type="button"
               className={goal === g.key ? "chip on" : "chip"}
+              aria-pressed={goal === g.key}
               onClick={() => setGoal(g.key)}
             >
               {g.emoji} {g.key}
@@ -110,6 +133,7 @@ export default function PromptLibrary({ cards }: { cards: PromptCard[] }) {
           <button
             type="button"
             className={layer === "全部" ? "chip on" : "chip"}
+            aria-pressed={layer === "全部"}
             onClick={() => setLayer("全部")}
           >
             全部
@@ -119,6 +143,7 @@ export default function PromptLibrary({ cards }: { cards: PromptCard[] }) {
               key={l.level}
               type="button"
               className={layer === l.level ? "chip on" : "chip"}
+              aria-pressed={layer === l.level}
               onClick={() => setLayer(l.level)}
               title={l.name}
             >
@@ -134,6 +159,7 @@ export default function PromptLibrary({ cards }: { cards: PromptCard[] }) {
               key={s.key}
               type="button"
               className={sort === s.key ? "chip on" : "chip"}
+              aria-pressed={sort === s.key}
               onClick={() => setSort(s.key)}
             >
               {s.label}

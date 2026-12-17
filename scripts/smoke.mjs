@@ -1,4 +1,5 @@
 const BASE = process.env.BASE || "http://127.0.0.1:3210";
+const { prompts } = await import("../lib/prompts.ts");
 
 async function get(path) {
   const res = await fetch(BASE + path, { redirect: "manual" });
@@ -24,7 +25,7 @@ check("首页含标题钩子", home.text.includes("帮我做个PPT"));
 const lib = await get("/library");
 check("库页 200", lib.status === 200, `status=${lib.status}`);
 const libCards = (lib.text.match(/data-testid="prompt-card"/g) || []).length;
-check("库页卡片数 = 8", libCards === 8, `cards=${libCards}`);
+check(`库页卡片数 = ${prompts.length}`, libCards === prompts.length, `cards=${libCards}`);
 check("库页有搜索框", lib.text.includes('type="search"'));
 check("库页有排序筛选", lib.text.includes("按评分"));
 
@@ -39,10 +40,9 @@ check(
 // 4. 自测
 const quiz = await get("/quiz");
 check("自测页 200", quiz.status === 200, `status=${quiz.status}`);
-check("自测显示第 1 题", quiz.text.includes("第 1 / 5 题"));
+check("自测显示第 1 题", quiz.text.replace(/<!--[\s\S]*?-->/g, "").includes("第 1 / 5 题"));
 
 // 5. 详情页（逐条检查）
-const { prompts } = await import("../lib/prompts.ts");
 for (const p of prompts) {
   const r = await get(`/prompt/${p.id}`);
   const ok = r.status === 200 && r.text.includes(p.oneLiner.split("，")[0]);

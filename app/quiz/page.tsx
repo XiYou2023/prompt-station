@@ -46,7 +46,8 @@ export default function QuizPage() {
   const [score, setScore] = useState(0);
 
   const done = step >= QUESTIONS.length;
-  const level = done ? Math.min(4, Math.floor(score / QUESTIONS.length + 0.5)) : 0;
+  // 每题 4 个选项对应 L0–L3（最高 3 分），满分 15 分；把 0–15 线性映射到 L0–L4
+  const level = done ? Math.max(0, Math.min(4, Math.round((score / (QUESTIONS.length * 3)) * 4))) : 0;
   const info = LAYERS[level];
 
   function pick(idx: number) {

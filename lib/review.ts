@@ -90,12 +90,17 @@ export interface ReviewedEntry {
 
 export function readReviewed(): { items: ReviewedEntry[] } {
   if (!fs.existsSync(REVIEWED_FILE)) return { items: [] };
+  let parsed: unknown;
   try {
-    const parsed = JSON.parse(fs.readFileSync(REVIEWED_FILE, "utf8"));
-    return { items: Array.isArray(parsed.items) ? parsed.items : [] };
-  } catch {
-    return { items: [] };
+    parsed = JSON.parse(fs.readFileSync(REVIEWED_FILE, "utf8"));
+  } catch (err) {
+    // 不能静默当成空文件：后续任何一次写入都会把整份审核历史覆盖掉
+    throw new Error(`data/reviewed.json 解析失败，已停止写盘以免覆盖历史：${err instanceof Error ? err.message : String(err)}`);
   }
+  if (!parsed || typeof parsed !== "object" || !Array.isArray((parsed as { items?: unknown }).items)) {
+    throw new Error("data/reviewed.json 结构损坏：缺少 items 数组，已停止写盘以免覆盖历史");
+  }
+  return { items: (parsed as { items: ReviewedEntry[] }).items };
 }
 
 /**

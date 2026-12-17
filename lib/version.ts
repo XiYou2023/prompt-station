@@ -55,16 +55,22 @@ function urlAnchor(url: string): string {
 export function buildVersionIndex(cards: PromptCard[]): VersionCard[] {
   const out: VersionCard[] = [];
   for (const card of cards) {
-    if (!card.provenance) continue;
-    out.push({
-      id: card.id,
-      title: card.title,
-      repo: normalizeRepo(card.provenance.repo),
-      anchor: urlAnchor(card.provenance.url),
-      sig: bigramSignature(card.provenance.rawText),
-    });
+    const entry = versionCardOf(card);
+    if (entry) out.push(entry);
   }
   return out;
+}
+
+/** 单张卡的版本索引项；没有 provenance 的卡不参与疑似新版比对 */
+export function versionCardOf(card: PromptCard): VersionCard | null {
+  if (!card.provenance) return null;
+  return {
+    id: card.id,
+    title: card.title,
+    repo: normalizeRepo(card.provenance.repo),
+    anchor: urlAnchor(card.provenance.url),
+    sig: bigramSignature(card.provenance.rawText),
+  };
 }
 
 export function findSuspectedUpdates(

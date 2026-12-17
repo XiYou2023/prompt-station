@@ -7,7 +7,13 @@ export const metadata = {
   description: "按目标场景与提示词层级筛选，每条都带改写对照与踩坑提示。",
 };
 
-export default function LibraryPage() {
+export default async function LibraryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const sp = await searchParams;
+  const pick = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
   const list = sortedPrompts(prompts);
 
   return (
@@ -24,7 +30,13 @@ export default function LibraryPage() {
       </section>
 
       <section style={{ paddingBottom: 40 }}>
-        <PromptLibrary cards={list} />
+        <PromptLibrary
+          cards={list}
+          initialGoal={pick(sp.goal)}
+          initialLayer={pick(sp.layer)}
+          initialSort={pick(sp.sort)}
+          initialQuery={pick(sp.q)}
+        />
       </section>
     </main>
   );

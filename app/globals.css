@@ -256,6 +256,24 @@ pre {
   }
 }
 @media (max-width: 560px) {
+  .topbar-inner {
+    height: auto;
+    min-height: 60px;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 8px 0;
+  }
+  .navlinks {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+  .navlinks a {
+    padding: 5px 9px;
+    font-size: 13px;
+  }
+  .brand {
+    font-size: 15px;
+  }
   .masonry {
     column-count: 1;
   }

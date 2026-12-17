@@ -28,6 +28,67 @@ import { getPrompt, promptCardsForSimilarity, prompts } from "./prompts";
 import { buildVersionIndex, findSuspectedUpdates } from "./version";
 
 const SCORES_DIR = path.join(process.cwd(), "data", "scores");
+const REVIEW_LOCK_FILE = path.join(process.cwd(), "data", ".review.lock");
+const LOCK_STALE_MS = 30_000;
+const LOCK_TIMEOUT_MS = 10_000;
+
+function sleepSync(ms: number): void {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+/**
+ * 跨进程写盘锁：审核页 API 与 scripts/auto-approve.mjs 都会读改写 prompts.ts / reviewed.json。
+ * 用 O_EXCL 创建锁文件；超过 30s 的旧锁视为进程崩溃遗留并清理；等 10s 仍拿不到就报错。
+ */
+function withReviewLock<T>(fn: () => T): T {
+  fs.mkdirSync(path.dirname(REVIEW_LOCK_FILE), { recursive: true });
+  const start = Date.now();
+  for (;;) {
+    try {
+      const fd = fs.openSync(REVIEW_LOCK_FILE, "wx");
+      try {
+        fs.writeSync(fd, `${process.pid} ${new Date().toISOString()}\n`);
+      } finally {
+        fs.closeSync(fd);
+      }
+      break;
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== "EEXIST") throw err;
+      try {
+        const st = fs.statSync(REVIEW_LOCK_FILE);
+        if (Date.now() - st.mtimeMs > LOCK_STALE_MS) {
+          fs.rmSync(REVIEW_LOCK_FILE, { force: true });
+          continue;
+        }
+      } catch {
+        /* 锁刚好被释放：下一轮重试 */
+      }
+      if (Date.now() - start > LOCK_TIMEOUT_MS) {
+        throw new Error("审核写盘锁被占用超过 10 秒，请稍后重试（data/.review.lock）");
+      }
+      sleepSync(50);
+    }
+  }
+  try {
+    return fn();
+  } finally {
+    try {
+      fs.unlinkSync(REVIEW_LOCK_FILE);
+    } catch {
+      /* 已被清理 */
+    }
+  }
+}
+
+class WriteFailure extends Error {
+  constructor(
+    message: string,
+    readonly rolledBack: boolean,
+  ) {
+    super(message);
+    this.name = "WriteFailure";
+  }
+}
 
 /** scripts/score.mjs 写入的单条预评结果 */
 export interface ScoreEntry {
@@ -287,6 +348,99 @@ export interface ApproveInput {
 const GOALS: Goal[] = ["写作文案", "做PPT", "做海报", "数据分析", "办公自动化", "学习顾问", "生活助手"];
 const MODELS: ModelKey[] = ["deepseek", "doubao", "gpt", "claude", "kimi", "tongyi"];
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+function isStringArray(v: unknown): v is string[] {
+  return Array.isArray(v) && v.every((x) => typeof x === "string");
+}
+
+/** 请求体运行时校验：JSON 里字段类型不对时直接返回 400，而不是在写盘中途炸掉。 */
+export function parseApproveInput(
+  raw: unknown,
+): { ok: true; value: ApproveInput } | { ok: false; error: string } {
+  if (!isRecord(raw)) return { ok: false, error: "请求体必须是 JSON 对象" };
+  if (typeof raw.fingerprint !== "string" || !raw.fingerprint.trim()) return { ok: false, error: "缺少 fingerprint" };
+  if (typeof raw.reviewedBy !== "string" || !raw.reviewedBy.trim()) {
+    return { ok: false, error: "缺少审核人：reviewedBy 必填" };
+  }
+  const value: ApproveInput = { fingerprint: raw.fingerprint.trim(), reviewedBy: raw.reviewedBy.trim() };
+  if (raw.title !== undefined) {
+    if (typeof raw.title !== "string") return { ok: false, error: "title 必须是字符串" };
+    value.title = raw.title;
+  }
+  if (raw.oneLiner !== undefined) {
+    if (typeof raw.oneLiner !== "string") return { ok: false, error: "oneLiner 必须是字符串" };
+    value.oneLiner = raw.oneLiner;
+  }
+  if (raw.layer !== undefined) {
+    if (typeof raw.layer !== "number" || !Number.isInteger(raw.layer) || raw.layer < 0 || raw.layer > 4) {
+      return { ok: false, error: "layer 必须是 0–4 的整数" };
+    }
+    value.layer = raw.layer as Layer;
+  }
+  if (raw.goal !== undefined) {
+    if (typeof raw.goal !== "string" || !GOALS.includes(raw.goal as Goal)) {
+      return { ok: false, error: "goal 不在可选分类里" };
+    }
+    value.goal = raw.goal as Goal;
+  }
+  if (raw.tags !== undefined) {
+    if (!isStringArray(raw.tags)) return { ok: false, error: "tags 必须是字符串数组" };
+    value.tags = raw.tags;
+  }
+  if (raw.before !== undefined) {
+    if (typeof raw.before !== "string") return { ok: false, error: "before 必须是字符串" };
+    value.before = raw.before;
+  }
+  if (raw.after !== undefined) {
+    if (typeof raw.after !== "string") return { ok: false, error: "after 必须是字符串" };
+    value.after = raw.after;
+  }
+  if (raw.whyItWorks !== undefined) {
+    if (!isStringArray(raw.whyItWorks)) return { ok: false, error: "whyItWorks 必须是字符串数组" };
+    value.whyItWorks = raw.whyItWorks;
+  }
+  if (raw.pitfalls !== undefined) {
+    if (!isStringArray(raw.pitfalls)) return { ok: false, error: "pitfalls 必须是字符串数组" };
+    value.pitfalls = raw.pitfalls;
+  }
+  if (raw.models !== undefined) {
+    if (!isStringArray(raw.models) || raw.models.some((m) => !MODELS.includes(m as ModelKey))) {
+      return { ok: false, error: "models 含不支持的模型标识" };
+    }
+    value.models = raw.models as ModelKey[];
+  }
+  if (raw.score !== undefined) {
+    if (typeof raw.score !== "number" || !Number.isFinite(raw.score) || raw.score < 0 || raw.score > 5) {
+      return { ok: false, error: "score 必须是 0–5 的数字" };
+    }
+    value.score = raw.score;
+  }
+  if (raw.needsReview !== undefined) {
+    if (
+      !Array.isArray(raw.needsReview) ||
+      !raw.needsReview.every((x) => x === "before" || x === "pitfalls" || x === "whyItWorks")
+    ) {
+      return { ok: false, error: "needsReview 只能是 before / pitfalls / whyItWorks 的数组" };
+    }
+    value.needsReview = raw.needsReview as PromptCard["needsReview"];
+  }
+  return { ok: true, value };
+}
+
+export function parseRejectInput(
+  raw: unknown,
+): { ok: true; value: { fingerprint: string; reviewedBy: string } } | { ok: false; error: string } {
+  if (!isRecord(raw)) return { ok: false, error: "请求体必须是 JSON 对象" };
+  if (typeof raw.fingerprint !== "string" || !raw.fingerprint.trim()) return { ok: false, error: "缺少 fingerprint" };
+  if (typeof raw.reviewedBy !== "string" || !raw.reviewedBy.trim()) {
+    return { ok: false, error: "缺少审核人：reviewedBy 必填" };
+  }
+  return { ok: true, value: { fingerprint: raw.fingerprint.trim(), reviewedBy: raw.reviewedBy.trim() } };
+}
+
 export function findCandidate(fp: string): Candidate | null {
   for (const d of listCandidateDates()) {
     const hit = readCandidates(d)?.find((c) => c.fingerprint === fp);
@@ -314,16 +468,12 @@ function appendCardSource(src: string, card: PromptCard): string {
   return `${before.trimEnd()}\n  ${toSource(card)},\n${after}`;
 }
 
-function appendCard(card: PromptCard): void {
-  const src = fs.readFileSync(PROMPTS_FILE, "utf8");
-  fs.writeFileSync(PROMPTS_FILE, appendCardSource(src, card), "utf8");
-}
-
 function writeReviewed(entry: ReviewedEntry): void {
   const current = readReviewed().items.filter((e) => e.fingerprint !== entry.fingerprint);
   current.push(entry);
-  fs.mkdirSync(path.dirname(REVIEWED_FILE), { recursive: true });
-  fs.writeFileSync(REVIEWED_FILE, `${JSON.stringify({ items: current }, null, 2)}\n`, "utf8");
+  writeFilesWithBackup([
+    { file: REVIEWED_FILE, content: `${JSON.stringify({ items: current }, null, 2)}\n` },
+  ]);
 }
 
 const HISTORY_DIR = path.join(process.cwd(), "data", "card-history");
@@ -453,15 +603,23 @@ function writeFilesWithBackup(writes: PlannedWrite[]): string[] {
       if (fs.readFileSync(w.file, "utf8") !== w.content) throw new Error(`写入校验失败：${w.file}`);
     }
   } catch (err) {
+    const rollbackFailures: string[] = [];
     for (const w of originals) {
       try {
         if (w.existed && w.old !== null) fs.writeFileSync(w.file, w.old, "utf8");
         else if (fs.existsSync(w.file)) fs.unlinkSync(w.file);
-      } catch {
-        // 尽力回滚其它文件，原始错误在下面抛出
+      } catch (rbErr) {
+        rollbackFailures.push(`${w.file}：${rbErr instanceof Error ? rbErr.message : String(rbErr)}`);
       }
     }
-    throw err;
+    const msg = err instanceof Error ? err.message : String(err);
+    if (rollbackFailures.length > 0) {
+      throw new WriteFailure(
+        `写入失败，且回滚不完整：${msg}；回滚失败：${rollbackFailures.join("；")}；备份保留在：${backups.join("、")}`,
+        false,
+      );
+    }
+    throw new WriteFailure(`写入失败，已回滚原文件：${msg}`, true);
   }
   return backups;
 }
@@ -480,14 +638,17 @@ function historyFile(id: string): string {
 function readHistory(id: string): HistoryEntry[] {
   const file = historyFile(id);
   if (!fs.existsSync(file)) return [];
+  let parsed: unknown;
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
-    if (Array.isArray(parsed)) return parsed as HistoryEntry[];
-    if (parsed && Array.isArray(parsed.history)) return parsed.history as HistoryEntry[];
-  } catch {
-    // 历史文件损坏：不阻塞本次操作，备份文件里仍留有旧内容
+    parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (err) {
+    throw new Error(`版本历史文件 ${file} 解析失败，已停止操作以免覆盖历史：${err instanceof Error ? err.message : String(err)}`);
   }
-  return [];
+  if (Array.isArray(parsed)) return parsed as HistoryEntry[];
+  if (parsed && typeof parsed === "object" && Array.isArray((parsed as { history?: unknown }).history)) {
+    return (parsed as { history: HistoryEntry[] }).history;
+  }
+  throw new Error(`版本历史文件 ${file} 结构损坏，已停止操作以免覆盖历史`);
 }
 
 interface PreparedFields {
@@ -512,35 +673,66 @@ function prepareFields(
   input: ApproveInput,
 ): { ok: true; fields: PreparedFields } | { ok: false; error: string } {
   if (!cand.url || !cand.repo) return { ok: false, error: "缺少一手来源链接，不能上架" };
-  const before = (input.before ?? "").trim();
+  if (cand.truncated) {
+    return { ok: false, error: "原文在采集时被截断（超过 4000 字上限），不能上架；请等重新采集完整原文后再处理" };
+  }
+  const before = typeof input.before === "string" ? input.before.trim() : "";
   if (!before) return { ok: false, error: "新手原话（before）必填才能上架" };
-  const pitfalls = (input.pitfalls ?? []).map((s) => s.trim()).filter(Boolean);
+  const pitfalls = (Array.isArray(input.pitfalls) ? input.pitfalls : [])
+    .filter((s): s is string => typeof s === "string")
+    .map((s) => s.trim())
+    .filter(Boolean);
   if (pitfalls.length === 0) return { ok: false, error: "踩坑（pitfalls）至少写一条才能上架" };
 
-  const whyItWorks = (input.whyItWorks ?? []).map((s) => s.trim()).filter(Boolean);
+  const whyItWorks = (Array.isArray(input.whyItWorks) ? input.whyItWorks : [])
+    .filter((s): s is string => typeof s === "string")
+    .map((s) => s.trim())
+    .filter(Boolean);
   const needsReview: NonNullable<PromptCard["needsReview"]> = [];
-  if (whyItWorks.length === 0) needsReview.push("pitfalls");
+  if (whyItWorks.length === 0) needsReview.push("whyItWorks");
   // 调用方（自动审核脚本）声明「这几项是机器填的」，一并并进 needsReview 去重
-  for (const f of input.needsReview ?? []) if (!needsReview.includes(f)) needsReview.push(f);
+  const declaredNeeds = Array.isArray(input.needsReview) ? input.needsReview : [];
+  for (const f of declaredNeeds) {
+    if ((f === "before" || f === "pitfalls" || f === "whyItWorks") && !needsReview.includes(f)) needsReview.push(f);
+  }
 
   const goal = input.goal && GOALS.includes(input.goal) ? input.goal : "写作文案";
-  const models = (input.models ?? []).filter((m) => MODELS.includes(m));
+  const models = (Array.isArray(input.models) ? input.models : []).filter((m): m is ModelKey =>
+    MODELS.includes(m as ModelKey),
+  );
+  const layer: Layer =
+    typeof input.layer === "number" && Number.isInteger(input.layer) && input.layer >= 0 && input.layer <= 4
+      ? (input.layer as Layer)
+      : 1;
+  const score =
+    typeof input.score === "number" && Number.isFinite(input.score)
+      ? Math.round(Math.min(5, Math.max(0, input.score)) * 10) / 10
+      : 4.0;
+  const title = typeof input.title === "string" && input.title.trim() ? input.title.trim() : cand.title;
+  const oneLiner =
+    typeof input.oneLiner === "string" && input.oneLiner.trim() ? input.oneLiner.trim() : cand.title;
+  const after = typeof input.after === "string" && input.after.trim() ? input.after.trim() : cand.rawText;
+  const tags = (Array.isArray(input.tags) ? input.tags : [])
+    .filter((t): t is string => typeof t === "string")
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .slice(0, 4);
 
   return {
     ok: true,
     fields: {
-      title: (input.title || cand.title).trim(),
-      oneLiner: (input.oneLiner || cand.title).trim(),
-      layer: (input.layer ?? 1) as Layer,
+      title,
+      oneLiner,
+      layer,
       goal,
-      tags: (input.tags ?? []).map((t) => t.trim()).filter(Boolean).slice(0, 4),
+      tags,
       before,
-      after: (input.after || cand.rawText).trim(),
+      after,
       whyItWorks,
       pitfalls,
       models,
       source: { title: `${cand.sourceName}`, url: cand.repo },
-      score: typeof input.score === "number" ? Math.round(input.score * 10) / 10 : 4.0,
+      score,
       needsReview,
     },
   };
@@ -556,62 +748,107 @@ function prepareFields(
  *   - 人工没填的字段保持空数组并进 needsReview，页面上标「待人工确认」。
  */
 export function approve(input: ApproveInput): { ok: true; card: PromptCard } | { ok: false; error: string } {
-  if (!input.reviewedBy?.trim()) return { ok: false, error: "缺少审核人：reviewedBy 必填" };
-  const cand = findCandidate(input.fingerprint);
-  if (!cand) return { ok: false, error: "找不到这条候选，可能候选文件已更新" };
-  if (adoptedFingerprints().has(cand.fingerprint)) return { ok: false, error: "这条已经在库里了" };
+  try {
+    return withReviewLock(() => {
+      if (!input.reviewedBy?.trim()) return { ok: false, error: "缺少审核人：reviewedBy 必填" };
+      const cand = findCandidate(input.fingerprint);
+      if (!cand) return { ok: false, error: "找不到这条候选，可能候选文件已更新" };
+      if (adoptedFingerprints().has(cand.fingerprint)) return { ok: false, error: "这条已经在库里了" };
 
-  const prepared = prepareFields(cand, input);
-  if (!prepared.ok) return { ok: false, error: prepared.error };
-  const f = prepared.fields;
+      const prepared = prepareFields(cand, input);
+      if (!prepared.ok) return { ok: false, error: prepared.error };
+      const f = prepared.fields;
 
-  const today = new Date().toISOString().slice(0, 10);
-  const card: PromptCard = {
-    id: nextId(today),
-    slug: cand.fingerprint,
-    title: f.title,
-    oneLiner: f.oneLiner,
-    layer: f.layer,
-    goal: f.goal,
-    tags: f.tags,
-    before: f.before,
-    after: f.after,
-    variables: [],
-    whyItWorks: f.whyItWorks,
-    pitfalls: f.pitfalls,
-    models: f.models.length ? f.models : ["deepseek"],
-    source: f.source,
-    publishedAt: today,
-    score: f.score,
-    reviewStatus: "approved",
-    reviewedBy: input.reviewedBy.trim(),
-    reviewedAt: today,
-    ...(f.needsReview.length ? { needsReview: f.needsReview } : {}),
-    provenance: {
-      repo: cand.repo,
-      url: cand.url,
-      fetchedAt: cand.fetchedAt,
-      rawText: cand.rawText,
-    },
-  };
+      const today = new Date().toISOString().slice(0, 10);
+      const card: PromptCard = {
+        id: nextId(today),
+        slug: cand.fingerprint,
+        title: f.title,
+        oneLiner: f.oneLiner,
+        layer: f.layer,
+        goal: f.goal,
+        tags: f.tags,
+        before: f.before,
+        after: f.after,
+        variables: [],
+        whyItWorks: f.whyItWorks,
+        pitfalls: f.pitfalls,
+        models: f.models.length ? f.models : ["deepseek"],
+        source: f.source,
+        publishedAt: today,
+        score: f.score,
+        reviewStatus: "approved",
+        reviewedBy: input.reviewedBy.trim(),
+        reviewedAt: today,
+        ...(f.needsReview.length ? { needsReview: f.needsReview } : {}),
+        provenance: {
+          repo: cand.repo,
+          url: cand.url,
+          fetchedAt: cand.fetchedAt,
+          rawText: cand.rawText,
+        },
+      };
 
-  appendCard(card);
-  writeReviewed({
-    fingerprint: cand.fingerprint,
-    slug: cand.slug,
-    title: card.title,
-    action: "approved",
-    reviewedBy: card.reviewedBy!,
-    reviewedAt: new Date().toISOString(),
-    adoptedId: card.id,
-  });
-  return { ok: true, card };
+      try {
+        const src = fs.readFileSync(PROMPTS_FILE, "utf8");
+        const beforeCount = scanCardRanges(src).filter((r) => r.id).length;
+        const nextSrc = appendCardSource(src, card);
+        const ranges = scanCardRanges(nextSrc).filter((r) => r.id);
+        if (ranges.length !== beforeCount + 1) throw new Error("源码卡片数量校验失败");
+        if (ranges.filter((r) => r.id === card.id).length !== 1) throw new Error(`新卡 ${card.id} 在源码里不唯一`);
+        const nextReviewed = readReviewed().items.filter((e) => e.fingerprint !== cand.fingerprint);
+        nextReviewed.push({
+          fingerprint: cand.fingerprint,
+          slug: cand.slug,
+          title: card.title,
+          action: "approved",
+          reviewedBy: card.reviewedBy!,
+          reviewedAt: new Date().toISOString(),
+          adoptedId: card.id,
+        });
+        writeFilesWithBackup([
+          { file: PROMPTS_FILE, content: nextSrc },
+          { file: REVIEWED_FILE, content: `${JSON.stringify({ items: nextReviewed }, null, 2)}\n` },
+        ]);
+        return { ok: true as const, card };
+      } catch (err) {
+        return { ok: false as const, error: err instanceof Error ? err.message : String(err) };
+      }
+    });
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
 }
 
 export interface UpgradeInput extends ApproveInput {
   oldId: string;
   action: "update" | "replace";
   changeNote?: string;
+}
+
+export function parseUpgradeInput(
+  raw: unknown,
+): { ok: true; value: UpgradeInput } | { ok: false; error: string } {
+  const base = parseApproveInput(raw);
+  if (!base.ok) return base;
+  if (!isRecord(raw)) return { ok: false, error: "请求体必须是 JSON 对象" };
+  const oldId = typeof raw.oldId === "string" ? raw.oldId.trim() : "";
+  if (!oldId) return { ok: false, error: "缺少 oldId：要更新/替换哪张旧卡？" };
+  if (raw.action !== "update" && raw.action !== "replace") {
+    return { ok: false, error: "action 只能是 update 或 replace" };
+  }
+  if (raw.changeNote !== undefined && typeof raw.changeNote !== "string") {
+    return { ok: false, error: "changeNote 必须是字符串" };
+  }
+  return {
+    ok: true,
+    value: {
+      ...base.value,
+      oldId,
+      action: raw.action,
+      ...(raw.changeNote !== undefined ? { changeNote: raw.changeNote } : {}),
+    },
+  };
 }
 
 export interface UpgradeOk {
@@ -628,6 +865,14 @@ export interface UpgradeOk {
  * 两个文件（prompts.ts + reviewed.json）和版本历史一起备份、写入、失败回滚。
  */
 export function upgrade(input: UpgradeInput): UpgradeOk | { ok: false; error: string } {
+  try {
+    return withReviewLock(() => upgradeLocked(input));
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+function upgradeLocked(input: UpgradeInput): UpgradeOk | { ok: false; error: string } {
   if (input.action !== "update" && input.action !== "replace") return { ok: false, error: "action 只能是 update 或 replace" };
   if (!input.reviewedBy?.trim()) return { ok: false, error: "缺少审核人：reviewedBy 必填" };
   const oldId = (input.oldId ?? "").trim();
@@ -666,7 +911,7 @@ export function upgrade(input: UpgradeInput): UpgradeOk | { ok: false; error: st
         tags: f.tags,
         before: f.before,
         after: f.after,
-        variables: oldCard.variables ?? [],
+        variables: (oldCard.variables ?? []).filter((v) => f.after.includes(`{{${v.name}}}`)),
         whyItWorks: f.whyItWorks,
         pitfalls: f.pitfalls,
         models: input.models && input.models.length ? f.models : oldCard.models.length ? oldCard.models : f.models,
@@ -692,7 +937,13 @@ export function upgrade(input: UpgradeInput): UpgradeOk | { ok: false; error: st
 
       const history = readHistory(oldCard.id);
       history.push({ archivedAt: iso, archivedBy: reviewer, reason: "update", card: oldCard });
-      const nextReviewed = readReviewed().items.filter((e) => e.fingerprint !== cand.fingerprint);
+      const nextReviewed = readReviewed()
+        .items.filter((e) => e.fingerprint !== cand.fingerprint)
+        .map((e) =>
+          e.action === "approved" && e.adoptedId === oldCard.id
+            ? { ...e, action: "superseded" as const, supersededBy: oldCard.id, reviewedAt: iso }
+            : e,
+        );
       nextReviewed.push({
         fingerprint: cand.fingerprint,
         slug: cand.slug,
@@ -795,27 +1046,36 @@ export function upgrade(input: UpgradeInput): UpgradeOk | { ok: false; error: st
     ]);
     return { ok: true, card: newCard, oldId: oldCard.id, backupFiles };
   } catch (err) {
-    return {
-      ok: false,
-      error: `写入失败，已回滚原文件：${err instanceof Error ? err.message : String(err)}`,
-    };
+    const msg = err instanceof Error ? err.message : String(err);
+    if (err instanceof WriteFailure) return { ok: false, error: msg };
+    return { ok: false, error: `更新失败：${msg}` };
   }
 }
 
 export function reject(input: { fingerprint: string; reviewedBy: string }): { ok: boolean; error?: string } {
-  if (!input.reviewedBy?.trim()) return { ok: false, error: "缺少审核人：reviewedBy 必填" };
-  const cand = findCandidate(input.fingerprint);
-  if (!cand) return { ok: false, error: "找不到这条候选" };
-  if (adoptedFingerprints().has(cand.fingerprint)) return { ok: false, error: "这条已经上架，不能驳回" };
-  writeReviewed({
-    fingerprint: cand.fingerprint,
-    slug: cand.slug,
-    title: cand.title,
-    action: "rejected",
-    reviewedBy: input.reviewedBy.trim(),
-    reviewedAt: new Date().toISOString(),
-  });
-  return { ok: true };
+  try {
+    return withReviewLock(() => {
+      if (!input.reviewedBy?.trim()) return { ok: false, error: "缺少审核人：reviewedBy 必填" };
+      const cand = findCandidate(input.fingerprint);
+      if (!cand) return { ok: false, error: "找不到这条候选" };
+      if (adoptedFingerprints().has(cand.fingerprint)) return { ok: false, error: "这条已经上架，不能驳回" };
+      try {
+        writeReviewed({
+          fingerprint: cand.fingerprint,
+          slug: cand.slug,
+          title: cand.title,
+          action: "rejected",
+          reviewedBy: input.reviewedBy.trim(),
+          reviewedAt: new Date().toISOString(),
+        });
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: err instanceof Error ? err.message : String(err) };
+      }
+    });
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
 }
 
 /** 供前端判断「这条是不是已经在库里」，包括人工手写但带 provenance 的卡 */

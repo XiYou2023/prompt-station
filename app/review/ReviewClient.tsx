@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PromptCard } from "@/lib/types";
 import type { QueueDay, QueueItem } from "@/lib/review-server";
 import { GOALS, MODEL_LABEL } from "@/lib/layers";
@@ -103,9 +103,20 @@ export default function ReviewClient({ days, compareCards }: { days: QueueDay[];
       setReviewer(r);
       setToken(t);
       if (raw) {
-        const saved = JSON.parse(raw) as { drafts?: Record<string, Draft>; open?: string | null };
+        const saved = JSON.parse(raw) as {
+          drafts?: Record<string, Draft>;
+          open?: string | null;
+          notes?: Record<string, string>;
+        };
         if (saved.drafts && Object.keys(saved.drafts).length > 0) setDrafts(saved.drafts);
         if (saved.open) setOpen(saved.open);
+        if (saved.notes && typeof saved.notes === "object" && !Array.isArray(saved.notes)) {
+          const cleanNotes: Record<string, string> = {};
+          for (const [k, v] of Object.entries(saved.notes)) {
+            if (typeof v === "string") cleanNotes[k] = v;
+          }
+          if (Object.keys(cleanNotes).length > 0) setNotes(cleanNotes);
+        }
       }
     } catch {
       // localStorage 被禁用或数据损坏：当作没有草稿，不影响正常审核
@@ -118,13 +129,40 @@ export default function ReviewClient({ days, compareCards }: { days: QueueDay[];
     if (!restored) return;
     const t = setTimeout(() => {
       try {
-        localStorage.setItem(DRAFTS_KEY, JSON.stringify({ drafts, open }));
+        localStorage.setItem(DRAFTS_KEY, JSON.stringify({ drafts, open, notes }));
       } catch {
         // 配额满了就算了，不影响当前会话
       }
     }, 400);
     return () => clearTimeout(t);
-  }, [drafts, open, restored]);
+  }, [drafts, open, notes, restored]);
+
+  // 最新草稿状态镜像：页面隐藏/卸载时同步 flush，避免最后 400ms 的输入丢掉
+  const latestDraftRef = useRef({ drafts, open, notes });
+  useEffect(() => {
+    latestDraftRef.current = { drafts, open, notes };
+  });
+  useEffect(() => {
+    if (!restored) return;
+    const save = () => {
+      try {
+        localStorage.setItem(DRAFTS_KEY, JSON.stringify(latestDraftRef.current));
+      } catch {
+        // 配额满了就算了
+      }
+    };
+    const onPageHide = () => save();
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") save();
+    };
+    window.addEventListener("pagehide", onPageHide);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      document.removeEventListener("visibilitychange", onVisibility);
+      save();
+    };
+  }, [restored]);
 
   useEffect(() => {
     if (!restored) return;
@@ -185,12 +223,26 @@ export default function ReviewClient({ days, compareCards }: { days: QueueDay[];
   // toast 只是瞬时提示：几秒后自动消失，避免旧提示一直停在页面上让人以为上架还被拦着
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(""), 5000);
+    const t = setTimeout(() => {
+      setToast("");
+      // 警告消失后不再保留「再次点击即可上架」的确认态，避免旧确认在无提示时生效
+      setConfirmNew({});
+    }, 5000);
     return () => clearTimeout(t);
   }, [toast]);
 
+  function clearConfirm(fp: string) {
+    setConfirmNew((prev) => {
+      if (!prev[fp]) return prev;
+      const next = { ...prev };
+      delete next[fp];
+      return next;
+    });
+  }
+
   function setDraft(fp: string, patch: Partial<Draft>) {
     setToast("");
+    clearConfirm(fp);
     setDrafts((prev) => {
       const base = prev[fp];
       if (!base) return prev; // 只有展开过的条目才会有草稿
@@ -240,6 +292,7 @@ export default function ReviewClient({ days, compareCards }: { days: QueueDay[];
 
   function openItem(item: QueueItem) {
     setToast("");
+    clearConfirm(item.fingerprint);
     setOpen(item.fingerprint);
     const fp = item.fingerprint;
     const base = draftOf(item);
@@ -495,12 +548,17 @@ export default function ReviewClient({ days, compareCards }: { days: QueueDay[];
           </div>
         </div>
 
-        {queue.length === 0 && !days.some((d) => d.items.length) ? (
+        {queue.length === 0 && allQueue.length === 0 ? (
           <div className="empty" style={{ marginTop: 20 }}>
             队列空了。今天没有待审候选，去跑一次 <code>node scripts/collect.mjs</code> 再回来刷新。
           </div>
         ) : null}
-        {queue.length === 0 && days.some((d) => d.items.length) ? (
+        {queue.length === 0 && allQueue.length > 0 && visibleQueue.length === 0 ? (
+          <div className="empty" style={{ marginTop: 20 }}>
+            当前隐藏了「已有中文版」的英文条目，关掉上方「隐藏已有中文版的英文卡」开关看看。
+          </div>
+        ) : null}
+        {queue.length === 0 && visibleQueue.length > 0 ? (
           <div className="empty" style={{ marginTop: 20 }}>
             这个筛选下没有待审条目了，点上面的「全部」或换一个筛选看看。
           </div>
@@ -865,6 +923,7 @@ export default function ReviewClient({ days, compareCards }: { days: QueueDay[];
                     type="button"
                     onClick={() => {
                       setToast("");
+                      clearConfirm(item.fingerprint);
                       if (isOpen) setOpen(null);
                       else openItem(item);
                     }}

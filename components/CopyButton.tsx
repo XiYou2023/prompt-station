@@ -32,8 +32,8 @@ export default function CopyButton({
       document.body.appendChild(ta);
       ta.select();
       try {
-        document.execCommand("copy");
-        setCopied(true);
+        const ok = document.execCommand("copy");
+        if (ok) setCopied(true);
       } finally {
         document.body.removeChild(ta);
       }

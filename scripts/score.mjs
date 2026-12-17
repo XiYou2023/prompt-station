@@ -214,18 +214,28 @@ async function main() {
 
   let totalDone = 0;
   let totalFail = 0;
+  let remaining = limit > 0 ? limit : Infinity;
   for (const date of dates) {
     const candFile = path.join(CAND_DIR, `${date}.json`);
     if (!fs.existsSync(candFile)) {
       console.warn(`! 候选文件不存在，跳过：${candFile}`);
       continue;
     }
-    const items = JSON.parse(fs.readFileSync(candFile, "utf8"));
+    let items;
+    try {
+      items = JSON.parse(fs.readFileSync(candFile, "utf8"));
+      if (!Array.isArray(items)) throw new Error("文件内容不是数组");
+    } catch (e) {
+      console.warn(`! 候选文件损坏，跳过：${candFile}（${e.message}）`);
+      continue;
+    }
     const prev = readScoreFile(date);
     const scored = new Map(prev.map((s) => [s.fingerprint, s]));
 
     let todo = items.filter((c) => rescore || !scored.has(c.fingerprint));
-    if (limit > 0) todo = todo.slice(0, limit);
+    if (remaining <= 0) break;
+    if (limit > 0) todo = todo.slice(0, remaining);
+    remaining -= todo.length;
 
     if (todo.length === 0) {
       console.log(`= ${date}：${items.length} 条候选已全部评分，无需重打（--rescore 可强制重打）`);
@@ -241,7 +251,9 @@ async function main() {
       lastSave = done;
       const partial = [...scored.values()].sort((a, b) => b.score - a.score);
       fs.mkdirSync(SCORE_DIR, { recursive: true });
-      fs.writeFileSync(path.join(SCORE_DIR, `${date}.json`), JSON.stringify(partial, null, 2));
+      const file = path.join(SCORE_DIR, `${date}.json`);
+      fs.writeFileSync(`${file}.tmp`, JSON.stringify(partial, null, 2));
+      fs.renameSync(`${file}.tmp`, file);
     };
     const results = await mapPool(
       todo,
@@ -268,7 +280,9 @@ async function main() {
 
     const merged = [...scored.values()].sort((a, b) => b.score - a.score);
     fs.mkdirSync(SCORE_DIR, { recursive: true });
-    fs.writeFileSync(path.join(SCORE_DIR, `${date}.json`), JSON.stringify(merged, null, 2));
+    const outFile = path.join(SCORE_DIR, `${date}.json`);
+    fs.writeFileSync(`${outFile}.tmp`, JSON.stringify(merged, null, 2));
+    fs.renameSync(`${outFile}.tmp`, outFile);
     console.log(`  ✓ 写入 data/scores/${date}.json，共 ${merged.length} 条评分`);
   }
 

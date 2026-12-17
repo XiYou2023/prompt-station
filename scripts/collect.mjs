@@ -164,6 +164,7 @@ function parseCsvSource(raw, source, fetchedAt) {
     const prompt = clean(cell(row, source.csv.columns.prompt, headerIndex));
     const slug = clean(cell(row, source.csv.columns.slug, headerIndex));
     if (!title || prompt.length < MIN_LEN) continue; // 空行、占位行、残行直接丢
+    const rawText = prompt.slice(0, RAW_MAX);
     out.push({
       sourceKey: source.key,
       sourceName: source.name,
@@ -171,9 +172,9 @@ function parseCsvSource(raw, source, fetchedAt) {
       slug: slug || fingerprint(prompt),
       title,
       url: source.repoUrl,
-      rawText: prompt.slice(0, RAW_MAX),
+      rawText: rawText,
       truncated: prompt.length > RAW_MAX,
-      fingerprint: fingerprint(prompt),
+      fingerprint: fingerprint(rawText),
       fetchedAt,
       license: source.license,
     });
@@ -202,6 +203,7 @@ function parseMarkdownSource(raw, source, fetchedAt) {
     }
     const prompt = clean(body.replace(/^>\s?.*$/gm, ""));
     if (prompt.length < MIN_LEN) continue;
+    const rawText = prompt.slice(0, RAW_MAX);
     out.push({
       sourceKey: source.key,
       sourceName: source.name,
@@ -209,9 +211,9 @@ function parseMarkdownSource(raw, source, fetchedAt) {
       slug: fingerprint(prompt),
       title,
       url: `${source.repoUrl}#${encodeURIComponent(title.slice(0, 60))}`,
-      rawText: prompt.slice(0, RAW_MAX),
+      rawText: rawText,
       truncated: prompt.length > RAW_MAX,
-      fingerprint: fingerprint(prompt),
+      fingerprint: fingerprint(rawText),
       fetchedAt,
       license: source.license,
     });
@@ -241,6 +243,7 @@ function parseHtmlSource(html, source, fetchedAt) {
     const prompt = clean(stripTags(m[2]).replace(/^[`"'\s]+|[`"'\s]+$/g, ""));
     if (prompt.length < MIN_LEN) continue;
     const title = clean(prompt.split("\n")[0]).slice(0, 60);
+    const rawText = prompt.slice(0, RAW_MAX);
     out.push({
       sourceKey: source.key,
       sourceName: source.name,
@@ -248,9 +251,9 @@ function parseHtmlSource(html, source, fetchedAt) {
       slug: fingerprint(prompt),
       title,
       url: source.repoUrl,
-      rawText: prompt.slice(0, RAW_MAX),
+      rawText: rawText,
       truncated: prompt.length > RAW_MAX,
-      fingerprint: fingerprint(prompt),
+      fingerprint: fingerprint(rawText),
       fetchedAt,
       license: source.license,
     });
@@ -297,7 +300,7 @@ async function main() {
   const seenBefore = new Set();
   if (fs.existsSync(OUT_DIR)) {
     for (const f of fs.readdirSync(OUT_DIR)) {
-      if (f === `${fetchedAt}.json` || !/^\d{4}-\d{2}-\d{2}\.json$/.test(f)) continue;
+      if (!/^\d{4}-\d{2}-\d{2}\.json$/.test(f)) continue;
       try {
         for (const it of JSON.parse(fs.readFileSync(path.join(OUT_DIR, f), "utf8"))) seenBefore.add(it.fingerprint);
       } catch {
@@ -337,9 +340,18 @@ async function main() {
     }
   }
 
-  // 跨源去重：同一条提示词挂在两个仓库下，只留先抓到的（中文译版优先，靠 SOURCES 顺序保证）
+  // 跨源去重：同一条提示词挂在两个仓库下，只留先抓到的（SOURCES 靠前的来源优先）
   const outFile = path.join(OUT_DIR, `${fetchedAt}.json`);
-  const prev = fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, "utf8")) : [];
+  let prev = [];
+  if (fs.existsSync(outFile)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(outFile, "utf8"));
+      if (!Array.isArray(parsed)) throw new Error("文件内容不是数组");
+      prev = parsed;
+    } catch (e) {
+      throw new Error(`已有候选文件 ${outFile} 解析失败，已停止写入以免覆盖：${e.message}`);
+    }
+  }
   const seen = new Set();
   const merged = [];
   for (const item of [...prev, ...collected]) {
@@ -350,7 +362,9 @@ async function main() {
 
   if (!dry) {
     fs.mkdirSync(OUT_DIR, { recursive: true });
-    fs.writeFileSync(outFile, JSON.stringify(merged, null, 2));
+    const tmp = `${outFile}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(merged, null, 2));
+    fs.renameSync(tmp, outFile);
   }
 
   for (const r of report) {

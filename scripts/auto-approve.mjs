@@ -221,7 +221,7 @@ async function main() {
   const { readScores, approve, isAdopted } = await import("../lib/review-server.ts");
   const { findCloseCards } = await import("../lib/similarity.ts");
   const { promptCardsForSimilarity, prompts } = await import("../lib/prompts.ts");
-  const { buildVersionIndex, findSuspectedUpdates } = await import("../lib/version.ts");
+  const { buildVersionIndex, findSuspectedUpdates, versionCardOf } = await import("../lib/version.ts");
   const { readReviewed } = await import("../lib/review.ts");
 
   const { scores, cands } = loadAll();
@@ -313,6 +313,19 @@ async function main() {
   for (const { score, cand } of todo) {
     process.stdout.write(`→ ${cand.title.slice(0, 40)} … `);
     try {
+      // 同一批前面刚上架的卡也要参与比对，避免两条近似候选在批内都被自动上架
+      const lateSuspects = findSuspectedUpdates(cand, versionIndex);
+      if (lateSuspects.length) {
+        fail++;
+        console.log(`跳过：与刚上架的卡疑似新版（${lateSuspects[0].id}）`);
+        continue;
+      }
+      const lateClose = findCloseCards(`${cand.rawText}\n${cand.title}`, existing, SIMILARITY_BLOCK, 1);
+      if (lateClose.length) {
+        fail++;
+        console.log(`跳过：与刚上架的卡高度近似（${lateClose[0].id}）`);
+        continue;
+      }
       const gen = await callModel(key, cand, score);
       const result = approve({
         fingerprint: cand.fingerprint,
@@ -332,6 +345,9 @@ async function main() {
       });
       if (!result.ok) throw new Error(result.error);
       ok++;
+      existing.push({ id: result.card.id, title: result.card.title, after: result.card.after });
+      const versionEntry = versionCardOf(result.card);
+      if (versionEntry) versionIndex.push(versionEntry);
       console.log(`已上架 ${result.card.id}`);
     } catch (e) {
       fail++;

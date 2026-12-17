@@ -125,12 +125,39 @@ export function readPrefill(fingerprint: string): PrefillRecord | null {
   const file = path.join(PREFILL_DIR, `${fingerprint}.json`);
   if (!fs.existsSync(file)) return null;
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as PrefillRecord;
-    if (!parsed?.fields || typeof parsed.fields.before !== "string") return null;
-    return parsed;
+    const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
+    const record = validPrefillRecord(parsed);
+    return record && record.fingerprint === fingerprint ? record : null;
   } catch {
     return null;
   }
+}
+
+function isStringArray(v: unknown): v is string[] {
+  return Array.isArray(v) && v.every((x) => typeof x === "string");
+}
+
+/** 缓存结构校验：字段类型不对就当作没有缓存重新生成，避免把坏字段当成有效预填 */
+function validPrefillRecord(parsed: unknown): PrefillRecord | null {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+  const record = parsed as Record<string, unknown>;
+  if (
+    typeof record.fingerprint !== "string" ||
+    typeof record.generatedAt !== "string" ||
+    typeof record.model !== "string"
+  ) {
+    return null;
+  }
+  const fields = record.fields;
+  if (!fields || typeof fields !== "object" || Array.isArray(fields)) return null;
+  const f = fields as Record<string, unknown>;
+  if (typeof f.title !== "string" || typeof f.oneLiner !== "string" || typeof f.before !== "string") return null;
+  if (f.before.trim().length === 0) return null;
+  if (typeof f.layer !== "number" || !Number.isInteger(f.layer) || f.layer < 0 || f.layer > 4) return null;
+  if (typeof f.goal !== "string" || !GOALS.includes(f.goal)) return null;
+  if (!isStringArray(f.tags) || !isStringArray(f.whyItWorks) || !isStringArray(f.pitfalls)) return null;
+  if (!f.pitfalls.some((s) => s.trim().length > 0)) return null;
+  return parsed as PrefillRecord;
 }
 
 function apiKey(): string {
@@ -306,7 +333,14 @@ function drainWarmQueue(): void {
         // 预热失败不影响页面：用户点开时仍会按需重试。
         // 触发 429 时暂停整个预热队列一会儿，并把这条放回队尾稍后重试，避免连着打满限流。
         if (isRateLimited(e)) {
-          warmPausedUntil = Date.now() + WARM_PAUSE_MS;
+          const now = Date.now();
+          // 暂停时间至少要覆盖模型冷却窗口的剩余时间，否则会在冷却结束前反复重试耗尽 attempts 被丢掉
+          const models = [MODEL, ...FALLBACK_MODELS].filter((m, i, arr) => m && arr.indexOf(m) === i);
+          const waitForCooldown = Math.max(
+            0,
+            ...models.map((m) => (modelCooldownUntil.get(m) ?? 0) - now),
+          );
+          warmPausedUntil = now + Math.max(WARM_PAUSE_MS, waitForCooldown + 500);
           if ((job.attempts ?? 0) < 2 && !inFlight.has(job.cand.fingerprint) && !readPrefill(job.cand.fingerprint)) {
             warmQueue.push({ ...job, attempts: (job.attempts ?? 0) + 1 });
           }

@@ -9,7 +9,10 @@ export default function HomePage() {
   const featured = sortedPrompts(prompts.filter((p) => p.featured)).filter(
     (p) => !todayCards.some((t) => t.id === p.id),
   );
-  const shown = featured.length > 0 ? featured : sortedPrompts(prompts).slice(0, 4);
+  const shown =
+    featured.length > 0
+      ? featured
+      : sortedPrompts(prompts.filter((p) => !todayCards.some((t) => t.id === p.id))).slice(0, 4);
 
   return (
     <main className="wrap">
@@ -77,7 +80,7 @@ export default function HomePage() {
         <div className="filters">
           <div className="filter-row">
             {GOALS.map((g) => (
-              <Link key={g.key} href={`/library`} className="chip">
+              <Link key={g.key} href={`/library?goal=${encodeURIComponent(g.key)}`} className="chip">
                 {g.emoji} {g.key}
               </Link>
             ))}

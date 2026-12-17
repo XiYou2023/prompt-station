@@ -11,13 +11,20 @@ export async function POST(request: Request) {
   if (!reviewEnabled()) return NextResponse.json({ error: "not found" }, { status: 404 });
   if (!tokenOk(request.headers)) return NextResponse.json({ error: "口令不对" }, { status: 401 });
 
-  let body: { fingerprint?: string };
+  let raw: unknown;
   try {
-    body = (await request.json()) as { fingerprint?: string };
+    raw = await request.json();
   } catch {
     return NextResponse.json({ error: "请求体不是合法 JSON" }, { status: 400 });
   }
-  const fingerprint = String(body.fingerprint ?? "").trim();
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return NextResponse.json({ error: "请求体必须是 JSON 对象" }, { status: 400 });
+  }
+  const fpRaw = (raw as { fingerprint?: unknown }).fingerprint;
+  if (fpRaw !== undefined && typeof fpRaw !== "string") {
+    return NextResponse.json({ error: "fingerprint 必须是字符串" }, { status: 400 });
+  }
+  const fingerprint = (typeof fpRaw === "string" ? fpRaw : "").trim();
   if (!fingerprint) return NextResponse.json({ error: "缺少 fingerprint" }, { status: 400 });
 
   const cand = findCandidate(fingerprint);
