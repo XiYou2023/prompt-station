@@ -162,7 +162,15 @@ export default function ReviewClient({ days }: { days: QueueDay[] }) {
   const lowCount = scores.filter((s) => s >= 0 && s < 3).length;
   const unscoredCount = scores.filter((s) => s < 0).length;
 
+  // toast 只是瞬时提示：几秒后自动消失，避免旧提示一直停在页面上让人以为上架还被拦着
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(""), 5000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
   function setDraft(fp: string, patch: Partial<Draft>) {
+    setToast("");
     setDrafts((prev) => {
       const base = prev[fp];
       if (!base) return prev; // 只有展开过的条目才会有草稿
@@ -171,6 +179,7 @@ export default function ReviewClient({ days }: { days: QueueDay[] }) {
   }
 
   function openItem(item: QueueItem) {
+    setToast("");
     setOpen(item.fingerprint);
     setDrafts((prev) => (prev[item.fingerprint] ? prev : { ...prev, [item.fingerprint]: draftOf(item) }));
   }
@@ -182,8 +191,16 @@ export default function ReviewClient({ days }: { days: QueueDay[] }) {
     }
     if (action === "approved") {
       const d = drafts[item.fingerprint];
-      if (!d?.before.trim()) {
-        setToast("先展开这条并填写「新手原话（before）」才能上架");
+      if (!d) {
+        setToast("先点「填写并上架」展开这条，填好「新手原话」和「踩坑」后再点确认上架");
+        return;
+      }
+      if (!d.before.trim()) {
+        setToast("「新手原话（before）」还没填，填好后才能上架");
+        return;
+      }
+      if (splitLines(d.pitfalls).length === 0) {
+        setToast("「踩坑（pitfalls）」至少填一条才能上架");
         return;
       }
       if (item.closeTo?.some((c) => c.similarity >= 0.9)) {
@@ -538,7 +555,15 @@ export default function ReviewClient({ days }: { days: QueueDay[] }) {
                 ) : null}
 
                 <div className="copy-bar" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                  <button className="btn" type="button" onClick={() => (isOpen ? setOpen(null) : openItem(item))}>
+                  <button
+                    className="btn"
+                    type="button"
+                    onClick={() => {
+                      setToast("");
+                      if (isOpen) setOpen(null);
+                      else openItem(item);
+                    }}
+                  >
                     {isOpen ? "收起" : "填写并上架"}
                   </button>
                   <button
