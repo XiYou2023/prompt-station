@@ -161,17 +161,10 @@ async function chatOnce(
   return normalize(parseJson(text), cand);
 }
 
-/**
- * 给一条候选生成（或取回缓存好的）AI 预填字段。
- * 有缓存直接返回 cached: true，不再调模型；失败时抛错，不写缓存。
- */
-export async function prefillCandidate(
+async function generatePrefill(
   cand: Candidate,
   scoreEntry?: { score: number; reason?: string },
-): Promise<{ record: PrefillRecord; cached: boolean }> {
-  const cached = readPrefill(cand.fingerprint);
-  if (cached) return { record: cached, cached: true };
-
+): Promise<PrefillRecord> {
   const key = apiKey();
   if (!key) throw new Error("服务端没有模型密钥：请设置 LLM_API_KEY 或 MAGPIE_GATEWAY_KEY（默认读 ~/.dsh/.env）");
   const scoreLine = scoreEntry ? `AI 打分：${scoreEntry.score}（${scoreEntry.reason ?? ""}）\n` : "";
@@ -197,5 +190,70 @@ export async function prefillCandidate(
   };
   fs.mkdirSync(PREFILL_DIR, { recursive: true });
   fs.writeFileSync(path.join(PREFILL_DIR, `${cand.fingerprint}.json`), `${JSON.stringify(record, null, 2)}\n`, "utf8");
+  return record;
+}
+
+const inFlight = new Map<string, Promise<PrefillRecord>>();
+
+/**
+ * 给一条候选生成（或取回缓存好的）AI 预填字段。
+ * 有缓存直接返回 cached: true，不再调模型；同一条正在生成时复用同一个请求，不再调第二次模型。
+ * 失败时抛错，不写缓存。
+ */
+export async function prefillCandidate(
+  cand: Candidate,
+  scoreEntry?: { score: number; reason?: string },
+): Promise<{ record: PrefillRecord; cached: boolean }> {
+  const cached = readPrefill(cand.fingerprint);
+  if (cached) return { record: cached, cached: true };
+
+  let pending = inFlight.get(cand.fingerprint);
+  if (!pending) {
+    pending = generatePrefill(cand, scoreEntry).finally(() => {
+      inFlight.delete(cand.fingerprint);
+    });
+    inFlight.set(cand.fingerprint, pending);
+  }
+  const record = await pending;
   return { record, cached: false };
+}
+
+interface WarmJob {
+  cand: Candidate;
+  scoreEntry?: { score: number; reason?: string };
+}
+
+/** 后台预热并发数：本机网关能承受的保守值，避免同时打太多请求 */
+const WARM_CONCURRENCY = 3;
+const warmQueue: WarmJob[] = [];
+const warmQueued = new Set<string>();
+let warmRunning = 0;
+
+/**
+ * 后台预热一条候选的预填缓存（不阻塞调用方，失败静默）。
+ * 审核页加载时会把默认可见的待审队列按显示顺序塞进来，用户点开卡片时
+ * 大多数已经有缓存、字段立刻出现；已经缓存/排队/生成中的会自动跳过。
+ */
+export function warmPrefill(cand: Candidate, scoreEntry?: { score: number; reason?: string }): void {
+  const fp = cand.fingerprint;
+  if (readPrefill(fp) || inFlight.has(fp) || warmQueued.has(fp)) return;
+  warmQueued.add(fp);
+  warmQueue.push({ cand, scoreEntry });
+  drainWarmQueue();
+}
+
+function drainWarmQueue(): void {
+  while (warmRunning < WARM_CONCURRENCY && warmQueue.length > 0) {
+    const job = warmQueue.shift()!;
+    warmRunning += 1;
+    void prefillCandidate(job.cand, job.scoreEntry)
+      .catch(() => {
+        // 预热失败不影响页面：用户点开时仍会按需重试
+      })
+      .finally(() => {
+        warmQueued.delete(job.cand.fingerprint);
+        warmRunning -= 1;
+        drainWarmQueue();
+      });
+  }
 }
