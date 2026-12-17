@@ -1,0 +1,201 @@
+/**
+ * 审核页 AI 预填：给人工审核的候选生成一份可编辑的卡片字段草稿。
+ *
+ * 只调用模型并把结果写进 data/prefill/<fingerprint>.json 缓存；
+ * 不写 lib/prompts.ts、不写 data/reviewed.json——上不上架仍由人在审核页点「确认上架」。
+ * 模型接口与 scripts/score.mjs / auto-approve.mjs 保持一致，可用环境变量覆盖：
+ *   LLM_BASE_URL / LLM_API_KEY / LLM_MODEL / LLM_MODEL_FALLBACK
+ */
+import fs from "node:fs";
+import path from "node:path";
+import type { Candidate } from "./review";
+
+const PREFILL_DIR = path.join(process.cwd(), "data", "prefill");
+const BASE_URL = (process.env.LLM_BASE_URL || "http://127.0.0.1:3425/v1").replace(/\/+$/, "");
+const MODEL = process.env.LLM_MODEL || "trae-cn/deepseek-v4.1-flash";
+const FALLBACK_MODEL = process.env.LLM_MODEL_FALLBACK ?? "auto/qwen3.8-flash";
+
+const GOALS = ["写作文案", "做PPT", "做海报", "数据分析", "办公自动化", "学习顾问", "生活助手"];
+
+const SYSTEM_PROMPT = `你是提示词站的编辑助手。给你一条从开源仓库抓来的提示词原文，你要把它整理成一张能上架的中文卡片字段，输出严格是一个 JSON 对象，不要输出任何别的文字。
+
+输出格式：
+{"title": "中文标题，具体，不要写成分类名",
+ "oneLiner": "一句话说清这条能帮你干成什么，30 字内",
+ "layer": 0~4 的整数,
+ "goal": 必须从这七个里原样选一个：${GOALS.join("、")},
+ "tags": ["2 到 4 个中文标签"],
+ "before": "新手会怎么问这件事的一句话原话，要像真人随口问的，不要写得像提示词",
+ "whyItWorks": ["为什么这样写有效，2 到 3 条，每条一句话"],
+ "pitfalls": ["用这条最容易踩的坑，2 到 3 条，每条一句话"]}
+
+要求：
+- 全部用简体中文。after 字段由程序直接用原文，你不用输出。
+- before 必须是「新手原话」级别：短、口语、信息不全，比如「Excel 公式怎么用 VLOOKUP」。不要把它写成完整的提示词。
+- pitfalls 要具体到能指导操作（比如「WPS 与 Excel 函数兼容性有差异，用 WPS 要说明」），不要写「注意质量」这种空话。
+- 原文是英文的，标题与说明翻成中文，但不要改变原意，不要添加原文没有的能力。
+- 拿不准的事实不要编，宁可在 pitfalls 里写「需人工确认」。
+- layer：L0=一句话指令；L1=角色+清晰指令；L2=有结构的分步指令；L3=整合工作流/多步骤/约束；L4=完整方法论。`;
+
+export interface PrefillFields {
+  title: string;
+  oneLiner: string;
+  layer: number;
+  goal: string;
+  tags: string[];
+  before: string;
+  whyItWorks: string[];
+  pitfalls: string[];
+}
+
+export interface PrefillRecord {
+  fingerprint: string;
+  generatedAt: string;
+  model: string;
+  fields: PrefillFields;
+}
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : lo));
+
+function parseJson(text: string): Record<string, unknown> {
+  let s = String(text ?? "").trim();
+  const m = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (m) s = m[1].trim();
+  const start = s.indexOf("{");
+  const end = s.lastIndexOf("}");
+  if (start === -1 || end <= start) throw new Error("模型没有返回 JSON");
+  return JSON.parse(s.slice(start, end + 1)) as Record<string, unknown>;
+}
+
+function pickGoal(raw: unknown): string {
+  const s = String(raw ?? "").trim();
+  if (GOALS.includes(s)) return s;
+  const rules: [RegExp, string][] = [
+    [/PPT|幻灯片|演示/i, "做PPT"],
+    [/海报|图片|绘图|图像|设计图|logo|图表|diagram/i, "做海报"],
+    [/数据|表格|Excel|统计|分析|报表/i, "数据分析"],
+    [/自动化|脚本|工作流|批处理|流程|commit|git/i, "办公自动化"],
+    [/文案|写作|翻译|润色|改写|文章|小说|剧本|标题/i, "写作文案"],
+    [/生活|购物|旅行|健身|菜谱|健康|情绪|恋爱|宠物/i, "生活助手"],
+  ];
+  for (const [re, goal] of rules) if (re.test(s)) return goal;
+  return "学习顾问";
+}
+
+function strList(v: unknown, max: number): string[] {
+  return Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean).slice(0, max) : [];
+}
+
+function normalize(parsed: Record<string, unknown>, cand: Candidate): PrefillFields {
+  return {
+    title: String(parsed.title ?? cand.title).trim().slice(0, 60) || cand.title,
+    oneLiner: String(parsed.oneLiner ?? cand.title).trim().slice(0, 60) || cand.title,
+    layer: clamp(Math.round(Number(parsed.layer ?? 1)), 0, 4),
+    goal: pickGoal(parsed.goal),
+    tags: strList(parsed.tags, 4),
+    before: String(parsed.before ?? "").trim(),
+    whyItWorks: strList(parsed.whyItWorks, 4),
+    pitfalls: strList(parsed.pitfalls, 4),
+  };
+}
+
+/** 读已生成的预填缓存；没有或损坏时返回 null（下次会重新生成） */
+export function readPrefill(fingerprint: string): PrefillRecord | null {
+  const file = path.join(PREFILL_DIR, `${fingerprint}.json`);
+  if (!fs.existsSync(file)) return null;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as PrefillRecord;
+    if (!parsed?.fields || typeof parsed.fields.before !== "string") return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function apiKey(): string {
+  const direct = process.env.LLM_API_KEY || process.env.MAGPIE_GATEWAY_KEY;
+  if (direct && direct.trim()) return direct.trim();
+  try {
+    const envPath = path.join(process.env.USERPROFILE || process.env.HOME || "", ".dsh", ".env");
+    const line = fs
+      .readFileSync(envPath, "utf8")
+      .split(/\r?\n/)
+      .find((l) => /^MAGPIE_GATEWAY_KEY\s*=/.test(l));
+    if (line) return line.slice(line.indexOf("=") + 1).trim().replace(/^["']|["']$/g, "");
+  } catch {
+    /* 无 .env 就交给调用方报错 */
+  }
+  return "";
+}
+
+async function chatOnce(
+  key: string,
+  model: string,
+  cand: Candidate,
+  scoreLine: string,
+): Promise<PrefillFields> {
+  const res = await fetch(`${BASE_URL}/chat/completions`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+    signal: AbortSignal.timeout(90000),
+    body: JSON.stringify({
+      model,
+      temperature: 0.3,
+      max_tokens: 900,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        {
+          role: "user",
+          content: `来源：${cand.sourceName}\n原始标题：${cand.title}\n${scoreLine}原文：\n${String(cand.rawText).slice(0, 2000)}`,
+        },
+      ],
+    }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+  const data = (await res.json()) as { choices?: { message?: { content?: string }; finish_reason?: string }[] };
+  const text = data?.choices?.[0]?.message?.content;
+  if (!text || !String(text).trim()) {
+    const fin = data?.choices?.[0]?.finish_reason ?? "?";
+    throw new Error(`模型返回空内容（finish=${fin}）`);
+  }
+  return normalize(parseJson(text), cand);
+}
+
+/**
+ * 给一条候选生成（或取回缓存好的）AI 预填字段。
+ * 有缓存直接返回 cached: true，不再调模型；失败时抛错，不写缓存。
+ */
+export async function prefillCandidate(
+  cand: Candidate,
+  scoreEntry?: { score: number; reason?: string },
+): Promise<{ record: PrefillRecord; cached: boolean }> {
+  const cached = readPrefill(cand.fingerprint);
+  if (cached) return { record: cached, cached: true };
+
+  const key = apiKey();
+  if (!key) throw new Error("服务端没有模型密钥：请设置 LLM_API_KEY 或 MAGPIE_GATEWAY_KEY（默认读 ~/.dsh/.env）");
+  const scoreLine = scoreEntry ? `AI 打分：${scoreEntry.score}（${scoreEntry.reason ?? ""}）\n` : "";
+
+  let model = MODEL;
+  let fields: PrefillFields;
+  try {
+    fields = await chatOnce(key, MODEL, cand, scoreLine);
+  } catch (e) {
+    if (!FALLBACK_MODEL || FALLBACK_MODEL === MODEL) throw e;
+    model = FALLBACK_MODEL;
+    fields = await chatOnce(key, FALLBACK_MODEL, cand, scoreLine);
+  }
+  if (!fields.before || fields.pitfalls.length === 0) {
+    throw new Error("AI 返回的预填内容不完整（缺少新手原话或踩坑），请重试");
+  }
+
+  const record: PrefillRecord = {
+    fingerprint: cand.fingerprint,
+    generatedAt: new Date().toISOString(),
+    model,
+    fields,
+  };
+  fs.mkdirSync(PREFILL_DIR, { recursive: true });
+  fs.writeFileSync(path.join(PREFILL_DIR, `${cand.fingerprint}.json`), `${JSON.stringify(record, null, 2)}\n`, "utf8");
+  return { record, cached: false };
+}

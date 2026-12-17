@@ -22,21 +22,36 @@ interface Draft {
   whyItWorks: string;
   pitfalls: string;
   score: string;
+  /** 这份草稿是否已经由 AI 预填过（旧版本地缓存没这个字段，展开时会尝试补一次预填） */
+  aiPrefill?: boolean;
+}
+
+/** POST /api/review/prefill 返回的字段（lib/prefill.ts 的 PrefillFields） */
+interface PrefillFields {
+  title: string;
+  oneLiner: string;
+  layer: number;
+  goal: string;
+  tags: string[];
+  before: string;
+  whyItWorks: string[];
+  pitfalls: string[];
 }
 
 function draftOf(item: QueueItem): Draft {
+  const goalKnown = GOALS.some((g) => g.key === item.goalGuess);
   return {
-    // 标题先用源站原文，人看一眼就知道要不要改名
+    // 标题先用源站原文，人看一眼就知道要不要改名；未改动的字段随后会被 AI 预填替换
     title: item.title,
     oneLiner: "",
-    layer: 1,
-    goal: "学习顾问",
-    tags: "",
+    layer: (item.layer ?? 1) as PromptCard["layer"],
+    goal: goalKnown ? (item.goalGuess as PromptCard["goal"]) : "学习顾问",
+    tags: item.scoreTags?.join("，") ?? "",
     before: "",
     after: item.rawText,
     whyItWorks: "",
     pitfalls: "",
-    score: "4.0",
+    score: typeof item.score === "number" ? item.score.toFixed(1) : "4.0",
   };
 }
 
@@ -72,6 +87,9 @@ export default function ReviewClient({ days }: { days: QueueDay[] }) {
    * 若用 ref，写回的 effect 会在同一轮 commit 里用空值把刚恢复的 localStorage 覆盖掉。
    */
   const [restored, setRestored] = useState(false);
+  /** AI 预填状态：loading 请求中 / done 已填 / error 失败（可在表单里重试） */
+  const [prefillState, setPrefillState] = useState<Record<string, "loading" | "done" | "error">>({});
+  const [prefillError, setPrefillError] = useState<Record<string, string>>({});
 
   // 挂载后从 localStorage 恢复：审核人、口令、以及填了一半的草稿。
   // 必须放在 effect 里而不是 useState 初值，否则 SSR 渲染的和浏览器里存的会不一致（hydration 报错）。
@@ -178,10 +196,60 @@ export default function ReviewClient({ days }: { days: QueueDay[] }) {
     });
   }
 
+  async function runPrefill(item: QueueItem, base: Draft) {
+    const fp = item.fingerprint;
+    setPrefillState((prev) => ({ ...prev, [fp]: "loading" }));
+    setPrefillError((prev) => {
+      if (!(fp in prev)) return prev;
+      const next = { ...prev };
+      delete next[fp];
+      return next;
+    });
+    try {
+      const res = await fetch("/api/review/prefill", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-review-token": token.trim() },
+        body: JSON.stringify({ fingerprint: fp }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string; fields?: PrefillFields };
+      if (!res.ok || !data.ok || !data.fields) throw new Error(data.error || `HTTP ${res.status}`);
+      const f = data.fields;
+      setDrafts((prev) => {
+        const cur = prev[fp];
+        if (!cur) return prev;
+        const next = { ...cur, aiPrefill: true };
+        // 只填用户还没动过的字段：已经手打/改过的内容绝不被 AI 覆盖
+        if ((cur.title === base.title || !cur.title.trim()) && f.title) next.title = f.title;
+        if (cur.oneLiner === base.oneLiner && f.oneLiner) next.oneLiner = f.oneLiner;
+        if (cur.goal === base.goal && GOALS.some((g) => g.key === f.goal)) next.goal = f.goal as PromptCard["goal"];
+        if (cur.layer === base.layer && Number.isInteger(f.layer)) next.layer = f.layer as PromptCard["layer"];
+        if (cur.tags === base.tags && f.tags.length) next.tags = f.tags.join("，");
+        if (cur.before === base.before && f.before) next.before = f.before;
+        if (cur.pitfalls === base.pitfalls && f.pitfalls.length) next.pitfalls = f.pitfalls.join("\n");
+        if (cur.whyItWorks === base.whyItWorks && f.whyItWorks.length) next.whyItWorks = f.whyItWorks.join("\n");
+        return { ...prev, [fp]: next };
+      });
+      setPrefillState((prev) => ({ ...prev, [fp]: "done" }));
+    } catch (e) {
+      setPrefillError((prev) => ({ ...prev, [fp]: e instanceof Error ? e.message : String(e) }));
+      setPrefillState((prev) => ({ ...prev, [fp]: "error" }));
+    }
+  }
+
   function openItem(item: QueueItem) {
     setToast("");
     setOpen(item.fingerprint);
-    setDrafts((prev) => (prev[item.fingerprint] ? prev : { ...prev, [item.fingerprint]: draftOf(item) }));
+    const fp = item.fingerprint;
+    const base = draftOf(item);
+    const existing = drafts[fp];
+    if (!existing) {
+      setDrafts((prev) => (prev[fp] ? prev : { ...prev, [fp]: base }));
+      void runPrefill(item, base);
+      return;
+    }
+    // 旧版本地草稿或上次预填失败：before / pitfalls 都还空着时补一次预填；人已填过的字段不会被覆盖
+    const untouched = !existing.aiPrefill && !existing.before.trim() && splitLines(existing.pitfalls).length === 0;
+    if (untouched && prefillState[fp] !== "loading") void runPrefill(item, base);
   }
 
   async function submit(item: QueueItem, action: "approved" | "rejected") {
@@ -372,7 +440,7 @@ export default function ReviewClient({ days }: { days: QueueDay[] }) {
             />
           </div>
           <div className="kv" style={{ marginBottom: 0 }}>
-            不点按钮就什么都不会写盘。「踩坑」和「新手原话」没填的卡会被后端拒绝上架，这是收录标准里的硬要求。
+            不点按钮就什么都不会写盘。展开卡片后 AI 会先预填各字段（都可修改）；「踩坑」和「新手原话」缺失时后端会拒绝上架，这是收录标准里的硬要求。
           </div>
         </div>
 
@@ -443,6 +511,28 @@ export default function ReviewClient({ days }: { days: QueueDay[] }) {
 
                 {isOpen ? (
                   <div style={{ marginTop: 14 }}>
+                    {prefillState[item.fingerprint] === "loading" ? (
+                      <div className="kv" style={{ marginBottom: 10 }}>
+                        AI 正在预填字段（标题、一句话、分类、层级、标签、新手原话、踩坑、为什么有效）…
+                      </div>
+                    ) : prefillState[item.fingerprint] === "error" ? (
+                      <div className="kv" style={{ marginBottom: 10, color: "var(--brand)" }}>
+                        {prefillError[item.fingerprint] || "AI 预填失败"}（也可直接手动填写）
+                        <button
+                          type="button"
+                          className="chip"
+                          style={{ marginLeft: 8 }}
+                          disabled={prefillState[item.fingerprint] === "loading"}
+                          onClick={() => void runPrefill(item, draftOf(item))}
+                        >
+                          重新预填
+                        </button>
+                      </div>
+                    ) : prefillState[item.fingerprint] === "done" ? (
+                      <div className="kv" style={{ marginBottom: 10 }}>
+                        AI 已预填以下字段，可直接修改；核对无误后点「确认上架」。
+                      </div>
+                    ) : null}
                     <div className="filter-row">
                       <label className="filter-label" htmlFor={`title-${item.fingerprint}`}>
                         标题

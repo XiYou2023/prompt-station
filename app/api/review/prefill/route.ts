@@ -1,0 +1,40 @@
+import { NextResponse } from "next/server";
+import { findCandidate, readScores, reviewEnabled, tokenOk } from "@/lib/review-server";
+import { prefillCandidate } from "@/lib/prefill";
+
+/**
+ * 审核页 AI 预填：给一条候选生成可编辑的字段草稿（before / pitfalls / oneLiner / tags ...）。
+ * 只读候选、只写 data/prefill 缓存，不写 lib/prompts.ts、不写 data/reviewed.json；
+ * 上不上架仍由人在审核页点「确认上架」。只在 npm run review（非生产构建）下可用。
+ */
+export async function POST(request: Request) {
+  if (!reviewEnabled()) return NextResponse.json({ error: "not found" }, { status: 404 });
+  if (!tokenOk(request.headers)) return NextResponse.json({ error: "口令不对" }, { status: 401 });
+
+  let body: { fingerprint?: string };
+  try {
+    body = (await request.json()) as { fingerprint?: string };
+  } catch {
+    return NextResponse.json({ error: "请求体不是合法 JSON" }, { status: 400 });
+  }
+  const fingerprint = String(body.fingerprint ?? "").trim();
+  if (!fingerprint) return NextResponse.json({ error: "缺少 fingerprint" }, { status: 400 });
+
+  const cand = findCandidate(fingerprint);
+  if (!cand) return NextResponse.json({ error: "找不到这条候选，可能候选文件已更新" }, { status: 404 });
+
+  const score = readScores().get(fingerprint);
+  try {
+    const { record, cached } = await prefillCandidate(cand, score);
+    return NextResponse.json({
+      ok: true,
+      cached,
+      fields: record.fields,
+      model: record.model,
+      generatedAt: record.generatedAt,
+    });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    return NextResponse.json({ error: `AI 预填失败：${message}` }, { status: 502 });
+  }
+}

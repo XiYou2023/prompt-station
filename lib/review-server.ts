@@ -266,7 +266,7 @@ export interface ApproveInput {
 const GOALS: Goal[] = ["写作文案", "做PPT", "做海报", "数据分析", "办公自动化", "学习顾问", "生活助手"];
 const MODELS: ModelKey[] = ["deepseek", "doubao", "gpt", "claude", "kimi", "tongyi"];
 
-function findCandidate(fp: string): Candidate | null {
+export function findCandidate(fp: string): Candidate | null {
   for (const d of listCandidateDates()) {
     const hit = readCandidates(d)?.find((c) => c.fingerprint === fp);
     if (hit) return hit;
