@@ -23,3 +23,6 @@ Thumbs.db
 
 # 审核页 AI 预填缓存（可随时重新生成，不入库）
 data/prefill/
+
+# 旧卡更新/替换的版本快照（本地留档，不入库）
+data/card-history/

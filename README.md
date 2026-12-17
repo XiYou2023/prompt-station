@@ -79,6 +79,15 @@ node scripts/smoke.mjs   # 页面冒烟检查，需先起服务
 
 审核口令：`REVIEW_TOKEN` 环境变量，不设时默认 `local`。
 
+### 更新旧卡 / 替换下架
+
+同一条提示词出新版时，候选卡片上会提示与库里旧卡的近似关系，展开后可以对比旧卡与新版，二选一：
+
+- **更新旧卡**：原地更新 `lib/prompts.ts` 里旧卡的内容，保留 `id` 和详情页链接，`version` +1，写 `updatedAt` 与 `changeNote`。
+- **替换旧卡**：新卡上架，旧卡标 `reviewStatus: "superseded"` 并写 `supersededBy`，不进对外列表，旧详情页 302 到新卡；`data/reviewed.json` 里旧卡记录改为 `superseded`（不会按指纹永久屏蔽）。
+- 两者都会把改动前的旧卡快照追加到 `data/card-history/<id>.json`；写盘前给 `lib/prompts.ts`、`data/reviewed.json` 和对应历史文件各留一份带时间戳的 `.bak`，写入失败会回滚。
+- 想当全新卡上架仍用「确认上架」；与已入库卡高度近似（≥0.9）时需要再点一次确认。
+
 ## 部署
 
 ```bash
@@ -109,7 +118,7 @@ npm start            # 默认 3210 端口
 ```
 app/            页面与 API 路由
 components/     UI 组件
-lib/            prompts.ts（卡片数据）、review.ts（候选读写）、review-server.ts（上架/驳回）
-data/           candidates/（候选）、scores/（AI 评分）、reviewed.json（审核留痕）
+lib/            prompts.ts（卡片数据）、review.ts（候选读写）、review-server.ts（上架/更新/替换/驳回）
+data/           candidates/（候选）、scores/（AI 评分）、reviewed.json（审核留痕）、card-history/（旧卡版本快照）
 scripts/        采集、打分、自动审核、启动器、冒烟检查
 ```

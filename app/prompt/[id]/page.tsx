@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import CopyButton from "@/components/CopyButton";
 import { GOALS, LAYERS, LAYER_SHORT, MODEL_LABEL } from "@/lib/layers";
 import { getPrompt, prompts, sortedPrompts } from "@/lib/prompts";
@@ -34,6 +35,16 @@ export default async function PromptDetailPage({ params }: { params: Promise<{ i
       </main>
     );
   }
+  if (card.reviewStatus === "superseded" && card.supersededBy) {
+    // 旧卡保留下架状态，详情页跳到最终替换它的那张（防链循环）
+    let cur = getPrompt(card.supersededBy);
+    const seen = new Set<string>([card.id]);
+    while (cur?.supersededBy && !seen.has(cur.id)) {
+      seen.add(cur.id);
+      cur = getPrompt(cur.supersededBy);
+    }
+    if (cur && cur.id !== card.id) redirect(`/prompt/${cur.id}`);
+  }
 
   const layer = LAYERS[card.layer];
   const goal = GOALS.find((g) => g.key === card.goal);
@@ -59,6 +70,8 @@ export default async function PromptDetailPage({ params }: { params: Promise<{ i
             </span>
             <span className="meta-pill">★ {card.score.toFixed(1)}</span>
             <span className="meta-pill">上架 {card.publishedAt}</span>
+            {card.version ? <span className="meta-pill">v{card.version}</span> : null}
+            {card.updatedAt ? <span className="meta-pill">更新 {card.updatedAt}</span> : null}
             {card.models.map((m) => (
               <span key={m} className="meta-pill">
                 {MODEL_LABEL[m]}
@@ -70,6 +83,11 @@ export default async function PromptDetailPage({ params }: { params: Promise<{ i
               </span>
             ) : null}
           </div>
+          {card.changeNote ? (
+            <p className="kv" style={{ marginTop: 8 }}>
+              更新说明：{card.changeNote}
+            </p>
+          ) : null}
 
           <h2 className="block-title">原话 vs 改写后</h2>
           {card.needsReview?.includes("before") ? (

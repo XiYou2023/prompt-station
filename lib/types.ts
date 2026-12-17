@@ -9,8 +9,11 @@ export type Goal =
   | "生活助手";
 export type ModelKey = "deepseek" | "doubao" | "gpt" | "claude" | "kimi" | "tongyi";
 
-/** 卡片的审核状态：只有 approved 的卡会出现在对外页面上 */
-export type ReviewStatus = "draft" | "approved" | "rejected";
+/**
+ * 卡片的审核状态：只有 approved 的卡会出现在对外页面上。
+ * superseded：被新版本替换下架，记录仍留在源码里供旧链接重定向与溯源。
+ */
+export type ReviewStatus = "draft" | "approved" | "rejected" | "superseded";
 
 /** AI 生成时需要人工复核的字段：由人确认或补齐后才允许上架 */
 export type NeedsReview = "before" | "pitfalls";
@@ -74,6 +77,18 @@ export interface PromptCard {
   needsReview?: NeedsReview[];
   /** 原文溯源，机器采集的卡必备 */
   provenance?: Provenance;
+  /** 版本号：原地更新旧卡时递增，缺省视为 1 */
+  version?: number;
+  /** 最近一次更新或替换的日期 YYYY-MM-DD */
+  updatedAt?: string;
+  /** 最近一次更新或替换的说明 */
+  changeNote?: string;
+  /** 替换时被下架的旧卡 id（新卡记录来源关系） */
+  supersedes?: string;
+  /** 被哪张新卡替换：旧卡对外不可见，旧详情页链接重定向到新卡 */
+  supersededBy?: string;
+  /** 被替换下架的日期 YYYY-MM-DD */
+  supersededAt?: string;
 }
 
 export interface LayerInfo {

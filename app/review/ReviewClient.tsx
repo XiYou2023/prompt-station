@@ -62,12 +62,14 @@ function splitLines(text: string): string[] {
     .filter(Boolean);
 }
 
-export default function ReviewClient({ days }: { days: QueueDay[] }) {
+export default function ReviewClient({ days, compareCards }: { days: QueueDay[]; compareCards: PromptCard[] }) {
   const [reviewer, setReviewer] = useState("");
   const [token, setToken] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
-  const [done, setDone] = useState<Record<string, "approved" | "rejected">>({});
+  const [done, setDone] = useState<Record<string, "approved" | "rejected" | "updated" | "replaced">>({});
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [confirmNew, setConfirmNew] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState("");
   /** 筛选：all=中英都列，zh=只看中文来源，en=只看英文来源；排序恒定中文在前 */
@@ -252,6 +254,30 @@ export default function ReviewClient({ days }: { days: QueueDay[] }) {
     if (untouched && prefillState[fp] !== "loading") void runPrefill(item, base);
   }
 
+  function draftProblem(d: Draft | undefined): string | null {
+    if (!d) return "先点「填写并上架」展开这条，填好「新手原话」和「踩坑」后再点确认上架";
+    if (!d.before.trim()) return "「新手原话（before）」还没填，填好后才能上架";
+    if (splitLines(d.pitfalls).length === 0) return "「踩坑（pitfalls）」至少填一条才能上架";
+    return null;
+  }
+
+  function approvePayload(item: QueueItem, d: Draft | undefined) {
+    return {
+      fingerprint: item.fingerprint,
+      reviewedBy: reviewer.trim(),
+      title: d?.title,
+      oneLiner: d?.oneLiner || undefined,
+      layer: d?.layer,
+      goal: d?.goal,
+      tags: d?.tags ? d.tags.split(/[,，、\s]+/).filter(Boolean) : [],
+      before: d?.before || undefined,
+      after: d?.after || undefined,
+      whyItWorks: d?.whyItWorks ? splitLines(d.whyItWorks) : [],
+      pitfalls: d?.pitfalls ? splitLines(d.pitfalls) : [],
+      score: d?.score ? Number(d.score) : undefined,
+    };
+  }
+
   async function submit(item: QueueItem, action: "approved" | "rejected") {
     if (!ready) {
       setToast("先填审核人和口令");
@@ -259,20 +285,14 @@ export default function ReviewClient({ days }: { days: QueueDay[] }) {
     }
     if (action === "approved") {
       const d = drafts[item.fingerprint];
-      if (!d) {
-        setToast("先点「填写并上架」展开这条，填好「新手原话」和「踩坑」后再点确认上架");
+      const problem = draftProblem(d);
+      if (problem) {
+        setToast(problem);
         return;
       }
-      if (!d.before.trim()) {
-        setToast("「新手原话（before）」还没填，填好后才能上架");
-        return;
-      }
-      if (splitLines(d.pitfalls).length === 0) {
-        setToast("「踩坑（pitfalls）」至少填一条才能上架");
-        return;
-      }
-      if (item.closeTo?.some((c) => c.similarity >= 0.9)) {
-        setToast("这条和已入库卡片高度近似，确定要重复上架吗？再点一次确认");
+      if (item.closeTo?.some((c) => c.similarity >= 0.9) && !confirmNew[item.fingerprint]) {
+        setConfirmNew((prev) => ({ ...prev, [item.fingerprint]: true }));
+        setToast("这条和已入库卡片高度近似。确认要当新卡重复上架，再点一次「确认上架」；也可以在上面「更新旧卡 / 替换旧卡」里处理。");
         return;
       }
     }
@@ -281,20 +301,7 @@ export default function ReviewClient({ days }: { days: QueueDay[] }) {
       const d = drafts[item.fingerprint];
       const payload =
         action === "approved"
-          ? {
-              fingerprint: item.fingerprint,
-              reviewedBy: reviewer.trim(),
-              title: d?.title,
-              oneLiner: d?.oneLiner || undefined,
-              layer: d?.layer,
-              goal: d?.goal,
-              tags: d?.tags ? d.tags.split(/[,，、\s]+/).filter(Boolean) : [],
-              before: d?.before || undefined,
-              after: d?.after || undefined,
-              whyItWorks: d?.whyItWorks ? splitLines(d.whyItWorks) : [],
-              pitfalls: d?.pitfalls ? splitLines(d.pitfalls) : [],
-              score: d?.score ? Number(d.score) : undefined,
-            }
+          ? approvePayload(item, d)
           : { fingerprint: item.fingerprint, reviewedBy: reviewer.trim() };
 
       const res = await fetch(`/api/review/${action === "approved" ? "approve" : "reject"}`, {
@@ -306,7 +313,46 @@ export default function ReviewClient({ days }: { days: QueueDay[] }) {
       if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
 
       setDone((prev) => ({ ...prev, [item.fingerprint]: action }));
+      if (action === "approved") setConfirmNew((prev) => ({ ...prev, [item.fingerprint]: false }));
       setToast(action === "approved" ? `已上架 ${data.id}` : "已驳回");
+    } catch (e) {
+      setToast(`失败：${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function upgradeItem(item: QueueItem, action: "update" | "replace", oldId: string) {
+    if (!ready) {
+      setToast("先填审核人和口令");
+      return;
+    }
+    const d = drafts[item.fingerprint];
+    const problem = draftProblem(d);
+    if (problem) {
+      setToast(problem);
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch("/api/review/upgrade", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-review-token": token.trim() },
+        body: JSON.stringify({
+          ...approvePayload(item, d),
+          oldId,
+          action,
+          changeNote: notes[item.fingerprint]?.trim() || undefined,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string; id?: string; card?: PromptCard };
+      if (!res.ok || !data.ok || !data.id) throw new Error(data.error || `HTTP ${res.status}`);
+      setDone((prev) => ({ ...prev, [item.fingerprint]: action === "update" ? "updated" : "replaced" }));
+      setToast(
+        action === "update"
+          ? `已更新旧卡 ${oldId}（v${data.card?.version ?? "?"}，链接不变）`
+          : `已替换旧卡 ${oldId} → ${data.id}（旧卡已下架，旧链接会跳转）`,
+      );
     } catch (e) {
       setToast(`失败：${e instanceof Error ? e.message : String(e)}`);
     } finally {
@@ -458,6 +504,9 @@ export default function ReviewClient({ days }: { days: QueueDay[] }) {
         {queue.map(({ day, item }) => {
           const d = drafts[item.fingerprint];
           const isOpen = open === item.fingerprint;
+          const compared = (item.closeTo ?? [])
+            .map((close) => ({ close, old: compareCards.find((p) => p.id === close.id) }))
+            .filter((x): x is { close: { id: string; title: string; similarity: number }; old: PromptCard } => Boolean(x.old));
           return (
             <article className="card" key={item.fingerprint} style={{ marginTop: 16 }}>
               <div className="card-body">
@@ -641,6 +690,137 @@ export default function ReviewClient({ days }: { days: QueueDay[] }) {
                       />
                     </div>
                     <div className="kv">上架后模型默认标 DeepSeek，可在 lib/prompts.ts 里补。</div>
+                    {compared.length > 0 ? (
+                      <div className="side-card" style={{ marginTop: 14 }}>
+                        <h3>和已入库旧卡对比</h3>
+                        <p className="kv" style={{ margin: "4px 0 10px" }}>
+                          这条和库里已有卡相似。可以原地更新旧卡（保留 id 和链接），或替换旧卡（旧卡下架，旧详情链接跳转到新卡）。
+                        </p>
+                        {compared.map(({ close, old }) => (
+                          <div key={old.id} style={{ marginTop: 12 }}>
+                            <div className="kv" style={{ marginBottom: 6 }}>
+                              旧卡 {old.id}《{old.title}》· 相似度 {Math.round(close.similarity * 100)}%
+                              {old.version ? ` · v${old.version}` : ""}
+                              {old.updatedAt ? ` · 更新于 ${old.updatedAt}` : ""}
+                            </div>
+                            <div className="compare">
+                              <div className="compare-col before">
+                                <div className="compare-label">旧卡（已上架）</div>
+                                <div className="kv">标题：{old.title}</div>
+                                <div className="kv">一句话：{old.oneLiner}</div>
+                                <div className="kv">
+                                  分类：{old.goal} · L{old.layer} · 评分 {old.score.toFixed(1)}
+                                </div>
+                                <div className="kv">
+                                  来源：{old.source.title}{" "}
+                                  <a className="source-link" href={old.source.url} target="_blank" rel="noreferrer">
+                                    仓库 ↗
+                                  </a>
+                                </div>
+                                {old.provenance?.rawText ? (
+                                  <>
+                                    <div className="compare-label" style={{ marginTop: 8 }}>
+                                      旧卡原文
+                                    </div>
+                                    <pre className="prompt-box compare-pre">{old.provenance.rawText}</pre>
+                                  </>
+                                ) : null}
+                                <div className="compare-label" style={{ marginTop: 8 }}>
+                                  旧卡当前提示词
+                                </div>
+                                <pre className="prompt-box compare-pre">{old.after}</pre>
+                                {old.whyItWorks.length ? (
+                                  <>
+                                    <div className="compare-label" style={{ marginTop: 8 }}>
+                                      为什么有效
+                                    </div>
+                                    <ul className="bullet-list">
+                                      {old.whyItWorks.map((w) => (
+                                        <li key={w}>{w}</li>
+                                      ))}
+                                    </ul>
+                                  </>
+                                ) : null}
+                                {old.pitfalls.length ? (
+                                  <>
+                                    <div className="compare-label" style={{ marginTop: 8 }}>
+                                      踩坑
+                                    </div>
+                                    <ul className="bullet-list">
+                                      {old.pitfalls.map((w) => (
+                                        <li key={w}>{w}</li>
+                                      ))}
+                                    </ul>
+                                  </>
+                                ) : null}
+                              </div>
+                              <div className="compare-col after">
+                                <div className="compare-label">当前候选（将写入）</div>
+                                <div className="kv">标题：{d?.title ?? item.title}</div>
+                                <div className="kv">一句话：{d?.oneLiner || "（未填）"}</div>
+                                <div className="kv">
+                                  分类：{d?.goal ?? ""} · L{d?.layer ?? ""} · 评分 {d?.score ?? ""}
+                                </div>
+                                <div className="kv">标签：{d?.tags || "（未填）"}</div>
+                                <div className="compare-label" style={{ marginTop: 8 }}>
+                                  新手原话
+                                </div>
+                                <pre className="prompt-box compare-pre">{d?.before || "（未填）"}</pre>
+                                <div className="compare-label" style={{ marginTop: 8 }}>
+                                  新候选原文
+                                </div>
+                                <pre className="prompt-box compare-pre">{item.rawText}</pre>
+                                <div className="compare-label" style={{ marginTop: 8 }}>
+                                  将写入的改写后
+                                </div>
+                                <pre className="prompt-box compare-pre">{d?.after ?? item.rawText}</pre>
+                                <div className="compare-label" style={{ marginTop: 8 }}>
+                                  为什么有效
+                                </div>
+                                <pre className="prompt-box compare-pre">{d?.whyItWorks || "（未填）"}</pre>
+                                <div className="compare-label" style={{ marginTop: 8 }}>
+                                  踩坑
+                                </div>
+                                <pre className="prompt-box compare-pre">{d?.pitfalls || "（未填）"}</pre>
+                              </div>
+                            </div>
+                            <div className="filter-row">
+                              <label className="filter-label" htmlFor={`note-${item.fingerprint}-${old.id}`}>
+                                更新说明（选填，写入 changeNote）
+                              </label>
+                              <input
+                                id={`note-${item.fingerprint}-${old.id}`}
+                                className="search-box"
+                                value={notes[item.fingerprint] ?? ""}
+                                onChange={(e) => setNotes((prev) => ({ ...prev, [item.fingerprint]: e.target.value }))}
+                                placeholder="比如：新版本补齐了输出格式与边界约束"
+                              />
+                            </div>
+                            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                              <button
+                                className="btn"
+                                type="button"
+                                disabled={busy}
+                                onClick={() => void upgradeItem(item, "update", old.id)}
+                              >
+                                更新旧卡（保留链接与 id）
+                              </button>
+                              <button
+                                className="btn"
+                                type="button"
+                                disabled={busy}
+                                onClick={() => void upgradeItem(item, "replace", old.id)}
+                              >
+                                替换旧卡（旧卡下架并重定向）
+                              </button>
+                            </div>
+                            <div className="kv" style={{ marginTop: 6 }}>
+                              想把新版当成一条全新卡上架：直接用下方「确认上架」；不想更新也不想上架：点「驳回」。
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
                 ) : null}
 

@@ -24,7 +24,7 @@ import {
 } from "./review";
 import type { Goal, Layer, ModelKey, PromptCard } from "./types";
 import { findCloseCards, findPairsAbove } from "./similarity";
-import { promptCardsForSimilarity } from "./prompts";
+import { getPrompt, promptCardsForSimilarity } from "./prompts";
 
 const SCORES_DIR = path.join(process.cwd(), "data", "scores");
 
@@ -228,9 +228,15 @@ function toSource(card: PromptCard): string {
     publishedAt: card.publishedAt,
     score: card.score,
     ...(card.featured ? { featured: true } : {}),
-    reviewStatus: "approved",
+    reviewStatus: card.reviewStatus ?? "approved",
     reviewedBy: card.reviewedBy,
     reviewedAt: card.reviewedAt,
+    ...(card.version ? { version: card.version } : {}),
+    ...(card.updatedAt ? { updatedAt: card.updatedAt } : {}),
+    ...(card.changeNote ? { changeNote: card.changeNote } : {}),
+    ...(card.supersedes ? { supersedes: card.supersedes } : {}),
+    ...(card.supersededBy ? { supersededBy: card.supersededBy } : {}),
+    ...(card.supersededAt ? { supersededAt: card.supersededAt } : {}),
     ...(card.needsReview && card.needsReview.length ? { needsReview: card.needsReview } : {}),
     ...(card.provenance ? { provenance: card.provenance } : {}),
   };
@@ -284,14 +290,18 @@ function nextId(date: string): string {
   return `${prefix}${String(max + 1).padStart(2, "0")}`;
 }
 
-function appendCard(card: PromptCard): void {
-  const src = fs.readFileSync(PROMPTS_FILE, "utf8");
+function appendCardSource(src: string, card: PromptCard): string {
   // 注意：文件后面还有 sortedPrompts 等函数，「最后一个 }」不一定是数组收尾，必须找「行首的 ];」
   const anchor = src.search(/^\];/m);
   if (anchor < 0) throw new Error("lib/prompts.ts 里找不到 all 数组的结束标记 `];`");
   const before = src.slice(0, anchor);
   const after = src.slice(anchor);
-  fs.writeFileSync(PROMPTS_FILE, `${before.trimEnd()}\n  ${toSource(card)},\n${after}`, "utf8");
+  return `${before.trimEnd()}\n  ${toSource(card)},\n${after}`;
+}
+
+function appendCard(card: PromptCard): void {
+  const src = fs.readFileSync(PROMPTS_FILE, "utf8");
+  fs.writeFileSync(PROMPTS_FILE, appendCardSource(src, card), "utf8");
 }
 
 function writeReviewed(entry: ReviewedEntry): void {
@@ -299,6 +309,226 @@ function writeReviewed(entry: ReviewedEntry): void {
   current.push(entry);
   fs.mkdirSync(path.dirname(REVIEWED_FILE), { recursive: true });
   fs.writeFileSync(REVIEWED_FILE, `${JSON.stringify({ items: current }, null, 2)}\n`, "utf8");
+}
+
+const HISTORY_DIR = path.join(process.cwd(), "data", "card-history");
+
+interface CardSourceRange {
+  start: number;
+  end: number;
+  id?: string;
+}
+
+/**
+ * 扫描 lib/prompts.ts 里 all 数组的每个顶层对象区间。
+ * 字符串 / 模板字面量 / 注释里的括号不计，字符串按转义处理（模板里的 ${} 也整体视为字符串）。
+ * 手写卡大量用模板字面量装提示词，所以不能用简单的 load 后 diff，必须精确到字符区间。
+ */
+function scanCardRanges(src: string): CardSourceRange[] {
+  const m = /const\s+all\s*:\s*PromptCard\[\]\s*=\s*\[/.exec(src);
+  if (!m) throw new Error("lib/prompts.ts 里找不到 all 数组");
+  const arrStart = m.index + m[0].length - 1;
+  const out: CardSourceRange[] = [];
+  let i = arrStart + 1;
+  let depth = 0;
+  let objStart = -1;
+  let quote: string | null = null;
+  let esc = false;
+  let lineComment = false;
+  let blockComment = false;
+  while (i < src.length) {
+    const ch = src[i];
+    if (lineComment) {
+      if (ch === "\n") lineComment = false;
+      i++;
+      continue;
+    }
+    if (blockComment) {
+      if (ch === "*" && src[i + 1] === "/") {
+        blockComment = false;
+        i += 2;
+      } else i++;
+      continue;
+    }
+    if (quote) {
+      if (esc) {
+        esc = false;
+        i++;
+        continue;
+      }
+      if (ch === "\\") {
+        esc = true;
+        i++;
+        continue;
+      }
+      if (ch === quote) quote = null;
+      i++;
+      continue;
+    }
+    if (ch === "/" && src[i + 1] === "/") {
+      lineComment = true;
+      i += 2;
+      continue;
+    }
+    if (ch === "/" && src[i + 1] === "*") {
+      blockComment = true;
+      i += 2;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") {
+      quote = ch;
+      i++;
+      continue;
+    }
+    if (ch === "{") {
+      if (depth === 0) objStart = i;
+      depth++;
+      i++;
+      continue;
+    }
+    if (ch === "}") {
+      depth--;
+      if (depth === 0 && objStart >= 0) {
+        const text = src.slice(objStart, i + 1);
+        const idm = /(?:^|[\s,{])["']?id["']?\s*:\s*["']([^"']+)["']/.exec(text);
+        out.push({ start: objStart, end: i + 1, id: idm?.[1] });
+        objStart = -1;
+      }
+      i++;
+      continue;
+    }
+    if (ch === "]" && depth === 0) break;
+    i++;
+  }
+  return out;
+}
+
+function replaceCardSource(src: string, card: PromptCard): string {
+  const range = scanCardRanges(src).find((r) => r.id === card.id);
+  if (!range) throw new Error(`lib/prompts.ts 里找不到卡片 ${card.id}`);
+  return src.slice(0, range.start) + toSource(card) + src.slice(range.end);
+}
+
+interface PlannedWrite {
+  file: string;
+  content: string;
+}
+
+/**
+ * 多文件写入：先按内容给每个已存在的文件做带时间戳的 .bak，再逐个写入并回读校验；
+ * 中途任何一步失败，把已写文件恢复成旧内容（新文件删掉），避免 prompts.ts 与 reviewed.json 半写。
+ */
+function writeFilesWithBackup(writes: PlannedWrite[]): string[] {
+  const stamp = `${new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)}-${Math.random().toString(36).slice(2, 6)}`;
+  const originals = writes.map((w) => {
+    const existed = fs.existsSync(w.file);
+    return { ...w, existed, old: existed ? fs.readFileSync(w.file, "utf8") : null };
+  });
+  const backups: string[] = [];
+  for (const w of originals) {
+    if (!w.existed) continue;
+    const bak = `${w.file}.${stamp}.bak`;
+    fs.writeFileSync(bak, w.old!, "utf8");
+    backups.push(bak);
+  }
+  try {
+    for (const w of originals) {
+      fs.mkdirSync(path.dirname(w.file), { recursive: true });
+      fs.writeFileSync(w.file, w.content, "utf8");
+      if (fs.readFileSync(w.file, "utf8") !== w.content) throw new Error(`写入校验失败：${w.file}`);
+    }
+  } catch (err) {
+    for (const w of originals) {
+      try {
+        if (w.existed && w.old !== null) fs.writeFileSync(w.file, w.old, "utf8");
+        else if (fs.existsSync(w.file)) fs.unlinkSync(w.file);
+      } catch {
+        // 尽力回滚其它文件，原始错误在下面抛出
+      }
+    }
+    throw err;
+  }
+  return backups;
+}
+
+interface HistoryEntry {
+  archivedAt: string;
+  archivedBy: string;
+  reason: "update" | "replace";
+  card: PromptCard;
+}
+
+function historyFile(id: string): string {
+  return path.join(HISTORY_DIR, `${id}.json`);
+}
+
+function readHistory(id: string): HistoryEntry[] {
+  const file = historyFile(id);
+  if (!fs.existsSync(file)) return [];
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (Array.isArray(parsed)) return parsed as HistoryEntry[];
+    if (parsed && Array.isArray(parsed.history)) return parsed.history as HistoryEntry[];
+  } catch {
+    // 历史文件损坏：不阻塞本次操作，备份文件里仍留有旧内容
+  }
+  return [];
+}
+
+interface PreparedFields {
+  title: string;
+  oneLiner: string;
+  layer: Layer;
+  goal: Goal;
+  tags: string[];
+  before: string;
+  after: string;
+  whyItWorks: string[];
+  pitfalls: string[];
+  models: ModelKey[];
+  source: PromptCard["source"];
+  score: number;
+  needsReview: NonNullable<PromptCard["needsReview"]>;
+}
+
+/** 上架 / 更新 / 替换共用的字段校验与归一化 */
+function prepareFields(
+  cand: Candidate,
+  input: ApproveInput,
+): { ok: true; fields: PreparedFields } | { ok: false; error: string } {
+  if (!cand.url || !cand.repo) return { ok: false, error: "缺少一手来源链接，不能上架" };
+  const before = (input.before ?? "").trim();
+  if (!before) return { ok: false, error: "新手原话（before）必填才能上架" };
+  const pitfalls = (input.pitfalls ?? []).map((s) => s.trim()).filter(Boolean);
+  if (pitfalls.length === 0) return { ok: false, error: "踩坑（pitfalls）至少写一条才能上架" };
+
+  const whyItWorks = (input.whyItWorks ?? []).map((s) => s.trim()).filter(Boolean);
+  const needsReview: NonNullable<PromptCard["needsReview"]> = [];
+  if (whyItWorks.length === 0) needsReview.push("pitfalls");
+  // 调用方（自动审核脚本）声明「这几项是机器填的」，一并并进 needsReview 去重
+  for (const f of input.needsReview ?? []) if (!needsReview.includes(f)) needsReview.push(f);
+
+  const goal = input.goal && GOALS.includes(input.goal) ? input.goal : "写作文案";
+  const models = (input.models ?? []).filter((m) => MODELS.includes(m));
+
+  return {
+    ok: true,
+    fields: {
+      title: (input.title || cand.title).trim(),
+      oneLiner: (input.oneLiner || cand.title).trim(),
+      layer: (input.layer ?? 1) as Layer,
+      goal,
+      tags: (input.tags ?? []).map((t) => t.trim()).filter(Boolean).slice(0, 4),
+      before,
+      after: (input.after || cand.rawText).trim(),
+      whyItWorks,
+      pitfalls,
+      models,
+      source: { title: `${cand.sourceName}`, url: cand.repo },
+      score: typeof input.score === "number" ? Math.round(input.score * 10) / 10 : 4.0,
+      needsReview,
+    },
+  };
 }
 
 /**
@@ -316,43 +546,32 @@ export function approve(input: ApproveInput): { ok: true; card: PromptCard } | {
   if (!cand) return { ok: false, error: "找不到这条候选，可能候选文件已更新" };
   if (adoptedFingerprints().has(cand.fingerprint)) return { ok: false, error: "这条已经在库里了" };
 
-  if (!cand.url || !cand.repo) return { ok: false, error: "缺少一手来源链接，不能上架" };
-  const before = (input.before ?? "").trim();
-  if (!before) return { ok: false, error: "新手原话（before）必填才能上架" };
-  const pitfalls = (input.pitfalls ?? []).map((s) => s.trim()).filter(Boolean);
-  if (pitfalls.length === 0) return { ok: false, error: "踩坑（pitfalls）至少写一条才能上架" };
-
-  const whyItWorks = (input.whyItWorks ?? []).map((s) => s.trim()).filter(Boolean);
-  const needsReview: PromptCard["needsReview"] = [];
-  if (whyItWorks.length === 0) needsReview.push("pitfalls");
-  // 调用方（自动审核脚本）声明「这几项是机器填的」，一并并进 needsReview 去重
-  for (const f of input.needsReview ?? []) if (!needsReview.includes(f)) needsReview.push(f);
-
-  const goal = input.goal && GOALS.includes(input.goal) ? input.goal : "写作文案";
-  const models = (input.models ?? []).filter((m) => MODELS.includes(m));
+  const prepared = prepareFields(cand, input);
+  if (!prepared.ok) return { ok: false, error: prepared.error };
+  const f = prepared.fields;
 
   const today = new Date().toISOString().slice(0, 10);
   const card: PromptCard = {
     id: nextId(today),
     slug: cand.fingerprint,
-    title: (input.title || cand.title).trim(),
-    oneLiner: (input.oneLiner || cand.title).trim(),
-    layer: (input.layer ?? 1) as Layer,
-    goal,
-    tags: (input.tags ?? []).map((t) => t.trim()).filter(Boolean).slice(0, 4),
-    before,
-    after: (input.after || cand.rawText).trim(),
+    title: f.title,
+    oneLiner: f.oneLiner,
+    layer: f.layer,
+    goal: f.goal,
+    tags: f.tags,
+    before: f.before,
+    after: f.after,
     variables: [],
-    whyItWorks,
-    pitfalls,
-    models: models.length ? models : ["deepseek"],
-    source: { title: `${cand.sourceName}`, url: cand.repo },
+    whyItWorks: f.whyItWorks,
+    pitfalls: f.pitfalls,
+    models: f.models.length ? f.models : ["deepseek"],
+    source: f.source,
     publishedAt: today,
-    score: typeof input.score === "number" ? Math.round(input.score * 10) / 10 : 4.0,
+    score: f.score,
     reviewStatus: "approved",
     reviewedBy: input.reviewedBy.trim(),
     reviewedAt: today,
-    ...(needsReview.length ? { needsReview } : {}),
+    ...(f.needsReview.length ? { needsReview: f.needsReview } : {}),
     provenance: {
       repo: cand.repo,
       url: cand.url,
@@ -372,6 +591,200 @@ export function approve(input: ApproveInput): { ok: true; card: PromptCard } | {
     adoptedId: card.id,
   });
   return { ok: true, card };
+}
+
+export interface UpgradeInput extends ApproveInput {
+  oldId: string;
+  action: "update" | "replace";
+  changeNote?: string;
+}
+
+export interface UpgradeOk {
+  ok: true;
+  card: PromptCard;
+  oldId: string;
+  backupFiles: string[];
+}
+
+/**
+ * 把候选应用到已有卡片：
+ *  - update：原地更新旧卡，id / slug / 详情链接不变，version+1；
+ *  - replace：新卡上架，旧卡标 superseded 并指向新卡，旧详情页重定向。
+ * 两个文件（prompts.ts + reviewed.json）和版本历史一起备份、写入、失败回滚。
+ */
+export function upgrade(input: UpgradeInput): UpgradeOk | { ok: false; error: string } {
+  if (input.action !== "update" && input.action !== "replace") return { ok: false, error: "action 只能是 update 或 replace" };
+  if (!input.reviewedBy?.trim()) return { ok: false, error: "缺少审核人：reviewedBy 必填" };
+  const oldId = (input.oldId ?? "").trim();
+  if (!oldId) return { ok: false, error: "缺少 oldId：要更新/替换哪张旧卡？" };
+  const oldCard = getPrompt(oldId);
+  if (!oldCard) return { ok: false, error: `找不到旧卡 ${oldId}` };
+  if ((oldCard.reviewStatus ?? "approved") !== "approved") {
+    return { ok: false, error: `旧卡 ${oldId} 当前不是上架状态，不能再更新/替换` };
+  }
+
+  const cand = findCandidate(input.fingerprint);
+  if (!cand) return { ok: false, error: "找不到这条候选，可能候选文件已更新" };
+  if (adoptedFingerprints().has(cand.fingerprint)) return { ok: false, error: "这条已经在库里了" };
+
+  const prepared = prepareFields(cand, input);
+  if (!prepared.ok) return { ok: false, error: prepared.error };
+  const f = prepared.fields;
+  const today = new Date().toISOString().slice(0, 10);
+  const iso = new Date().toISOString();
+  const reviewer = input.reviewedBy.trim();
+  const note = (input.changeNote ?? "").trim();
+  const src = fs.readFileSync(PROMPTS_FILE, "utf8");
+  const beforeCount = scanCardRanges(src).filter((r) => r.id).length;
+  const provenance = { repo: cand.repo, url: cand.url, fetchedAt: cand.fetchedAt, rawText: cand.rawText };
+
+  try {
+    if (input.action === "update") {
+      const card: PromptCard = {
+        ...oldCard,
+        id: oldCard.id,
+        slug: oldCard.slug ?? cand.fingerprint,
+        title: f.title,
+        oneLiner: f.oneLiner,
+        layer: f.layer,
+        goal: f.goal,
+        tags: f.tags,
+        before: f.before,
+        after: f.after,
+        variables: oldCard.variables ?? [],
+        whyItWorks: f.whyItWorks,
+        pitfalls: f.pitfalls,
+        models: input.models && input.models.length ? f.models : oldCard.models.length ? oldCard.models : f.models,
+        source: f.source,
+        publishedAt: oldCard.publishedAt,
+        score: f.score,
+        reviewStatus: "approved",
+        reviewedBy: reviewer,
+        reviewedAt: today,
+        version: (oldCard.version ?? 1) + 1,
+        updatedAt: today,
+        provenance,
+      };
+      delete card.changeNote;
+      if (note) card.changeNote = note;
+      if (f.needsReview.length) card.needsReview = f.needsReview;
+      else delete card.needsReview;
+
+      const nextSrc = replaceCardSource(src, card);
+      const ranges = scanCardRanges(nextSrc).filter((r) => r.id);
+      if (ranges.length !== beforeCount) throw new Error("源码卡片数量校验失败");
+      if (ranges.filter((r) => r.id === card.id).length !== 1) throw new Error(`源码里 ${card.id} 不唯一`);
+
+      const history = readHistory(oldCard.id);
+      history.push({ archivedAt: iso, archivedBy: reviewer, reason: "update", card: oldCard });
+      const nextReviewed = readReviewed().items.filter((e) => e.fingerprint !== cand.fingerprint);
+      nextReviewed.push({
+        fingerprint: cand.fingerprint,
+        slug: cand.slug,
+        title: card.title,
+        action: "approved",
+        reviewedBy: reviewer,
+        reviewedAt: iso,
+        adoptedId: card.id,
+      });
+      // 人工手写卡没有 reviewed 记录，或上一版指纹没有留痕时，补一条 superseded 记录，
+      // 否则旧候选会因为「不再在库里」而重新变成待审。
+      const oldFp = oldCard.provenance?.rawText ? fingerprint(oldCard.provenance.rawText) : null;
+      if (oldFp && oldFp !== cand.fingerprint && !nextReviewed.some((e) => e.fingerprint === oldFp)) {
+        nextReviewed.push({
+          fingerprint: oldFp,
+          slug: oldCard.slug ?? oldFp,
+          title: oldCard.title,
+          action: "superseded",
+          reviewedBy: reviewer,
+          reviewedAt: iso,
+          adoptedId: oldCard.id,
+          supersededBy: oldCard.id,
+        });
+      }
+
+      const backupFiles = writeFilesWithBackup([
+        { file: historyFile(oldCard.id), content: `${JSON.stringify({ id: oldCard.id, history }, null, 2)}\n` },
+        { file: PROMPTS_FILE, content: nextSrc },
+        { file: REVIEWED_FILE, content: `${JSON.stringify({ items: nextReviewed }, null, 2)}\n` },
+      ]);
+      return { ok: true, card, oldId: oldCard.id, backupFiles };
+    }
+
+    const newId = nextId(today);
+    if (newId === oldCard.id) throw new Error("新卡 id 与旧卡冲突");
+    const newCard: PromptCard = {
+      id: newId,
+      slug: cand.fingerprint,
+      title: f.title,
+      oneLiner: f.oneLiner,
+      layer: f.layer,
+      goal: f.goal,
+      tags: f.tags,
+      before: f.before,
+      after: f.after,
+      variables: [],
+      whyItWorks: f.whyItWorks,
+      pitfalls: f.pitfalls,
+      models: f.models.length ? f.models : ["deepseek"],
+      source: f.source,
+      publishedAt: today,
+      score: f.score,
+      reviewStatus: "approved",
+      reviewedBy: reviewer,
+      reviewedAt: today,
+      version: 1,
+      supersedes: oldCard.id,
+      ...(note ? { changeNote: note } : {}),
+      ...(f.needsReview.length ? { needsReview: f.needsReview } : {}),
+      provenance,
+    };
+    const oldUpdated: PromptCard = {
+      ...oldCard,
+      reviewStatus: "superseded",
+      supersededBy: newId,
+      supersededAt: today,
+      updatedAt: today,
+      changeNote: note || `由 ${newId} 替换`,
+    };
+    let nextSrc = replaceCardSource(src, oldUpdated);
+    nextSrc = appendCardSource(nextSrc, newCard);
+    const ranges = scanCardRanges(nextSrc).filter((r) => r.id);
+    if (ranges.length !== beforeCount + 1) throw new Error("源码卡片数量校验失败");
+    if (ranges.filter((r) => r.id === newId).length !== 1) throw new Error(`新卡 ${newId} 在源码里不唯一`);
+
+    const nextReviewed = readReviewed()
+      .items.filter((e) => e.fingerprint !== cand.fingerprint)
+      .map((e) =>
+        e.action === "approved" && e.adoptedId === oldCard.id
+          ? { ...e, action: "superseded" as const, supersededBy: newId, reviewedAt: iso }
+          : e,
+      );
+    nextReviewed.push({
+      fingerprint: cand.fingerprint,
+      slug: cand.slug,
+      title: newCard.title,
+      action: "approved",
+      reviewedBy: reviewer,
+      reviewedAt: iso,
+      adoptedId: newId,
+    });
+
+    const history = readHistory(oldCard.id);
+    history.push({ archivedAt: iso, archivedBy: reviewer, reason: "replace", card: oldCard });
+
+    const backupFiles = writeFilesWithBackup([
+      { file: historyFile(oldCard.id), content: `${JSON.stringify({ id: oldCard.id, history }, null, 2)}\n` },
+      { file: PROMPTS_FILE, content: nextSrc },
+      { file: REVIEWED_FILE, content: `${JSON.stringify({ items: nextReviewed }, null, 2)}\n` },
+    ]);
+    return { ok: true, card: newCard, oldId: oldCard.id, backupFiles };
+  } catch (err) {
+    return {
+      ok: false,
+      error: `写入失败，已回滚原文件：${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
 }
 
 export function reject(input: { fingerprint: string; reviewedBy: string }): { ok: boolean; error?: string } {

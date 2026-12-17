@@ -77,13 +77,15 @@ export interface ReviewedEntry {
   slug: string;
   title: string;
   /** 审核动作 */
-  action: "approved" | "rejected";
+  action: "approved" | "rejected" | "superseded";
   /** 审核人，写进卡片 reviewedBy 留痕 */
   reviewedBy: string;
   /** 审核时间 ISO */
   reviewedAt: string;
   /** 上架后卡片的 id，驳回时为空 */
   adoptedId?: string;
+  /** action=superseded 时，替换它的新卡 id */
+  supersededBy?: string;
 }
 
 export function readReviewed(): { items: ReviewedEntry[] } {
@@ -106,7 +108,8 @@ export function adoptedFingerprints(): Set<string> {
   if (!fs.existsSync(PROMPTS_FILE)) return out;
   const src = fs.readFileSync(PROMPTS_FILE, "utf8");
   for (const entry of readReviewed().items) {
-    if (entry.action === "approved") out.add(entry.fingerprint);
+    // superseded 也算已处理：旧候选不能因为被替换就重新冒出来供上架
+    if (entry.action === "approved" || entry.action === "superseded") out.add(entry.fingerprint);
   }
   // 兼容人工手写的卡：它们没有 reviewed.json 记录，但有 provenance 时也能算出来
   for (const m of src.matchAll(/"rawText":\s*"((?:[^"\\]|\\.)*)"/g)) {
