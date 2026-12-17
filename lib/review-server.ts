@@ -23,7 +23,7 @@ import {
   REVIEWED_FILE,
 } from "./review";
 import type { Goal, Layer, ModelKey, PromptCard } from "./types";
-import { findCloseCards, similarity } from "./similarity";
+import { findCloseCards, findPairsAbove } from "./similarity";
 import { promptCardsForSimilarity } from "./prompts";
 
 const SCORES_DIR = path.join(process.cwd(), "data", "scores");
@@ -184,13 +184,9 @@ export function buildQueue(date?: string): QueueDay[] {
     // 先筛掉过短正文，避免短模板互相刷高分。
     const pool = items.filter((i) => i.rawText.length >= 60).slice(0, 400);
     const sigs = pool.map((i) => `${i.rawText}\n${i.title}`);
+    const pairs = findPairsAbove(sigs, 0.55);
     for (let i = 0; i < pool.length; i++) {
-      const near: { title: string; similarity: number }[] = [];
-      for (let j = 0; j < pool.length; j++) {
-        if (i === j) continue;
-        const sim = similarity(sigs[i], sigs[j]);
-        if (sim >= 0.55) near.push({ title: pool[j].title, similarity: Math.round(sim * 100) / 100 });
-      }
+      const near = pairs[i].map((p) => ({ title: pool[p.index].title, similarity: Math.round(p.similarity * 100) / 100 }));
       if (near.length) {
         near.sort((a, b) => b.similarity - a.similarity);
         pool[i].dupInBatch = near.slice(0, 2);
