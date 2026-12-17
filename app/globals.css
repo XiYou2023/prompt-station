@@ -283,7 +283,7 @@ pre {
   box-shadow: var(--shadow-hover);
 }
 
-.card.is-hidden {
+.masonry > .is-hidden {
   display: none;
 }
 
