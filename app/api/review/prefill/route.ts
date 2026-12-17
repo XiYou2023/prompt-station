@@ -35,6 +35,12 @@ export async function POST(request: Request) {
     });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
+    if (/\b429\b|限流|额度|usage limit|rate limit/i.test(message)) {
+      return NextResponse.json(
+        { error: "AI 预填失败：模型接口限流或额度用尽（HTTP 429），请稍后点「重新预填」，或直接手动填写。" },
+        { status: 502 },
+      );
+    }
     return NextResponse.json({ error: `AI 预填失败：${message}` }, { status: 502 });
   }
 }

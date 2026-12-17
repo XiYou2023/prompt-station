@@ -17,6 +17,24 @@ const FALLBACK_MODEL = process.env.LLM_MODEL_FALLBACK ?? "auto/qwen3.8-flash";
 
 const GOALS = ["写作文案", "做PPT", "做海报", "数据分析", "办公自动化", "学习顾问", "生活助手"];
 
+class HttpError extends Error {
+  status: number;
+  constructor(status: number, body: string) {
+    super(`HTTP ${status} ${body}`);
+    this.status = status;
+  }
+}
+
+/** 模型触发 429（限流/额度用尽）后的冷却时间：期间直接跳过它，避免白打请求 */
+const MODEL_COOLDOWN_MS = 120_000;
+const modelCooldownUntil = new Map<string, number>();
+
+function isRateLimited(err: unknown): boolean {
+  if (err instanceof HttpError && err.status === 429) return true;
+  const msg = err instanceof Error ? err.message : String(err);
+  return /\b429\b|rate limit|quota|usage limit/i.test(msg);
+}
+
 const SYSTEM_PROMPT = `你是提示词站的编辑助手。给你一条从开源仓库抓来的提示词原文，你要把它整理成一张能上架的中文卡片字段，输出严格是一个 JSON 对象，不要输出任何别的文字。
 
 输出格式：
@@ -151,7 +169,11 @@ async function chatOnce(
       ],
     }),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) {
+    const text = await res.text();
+    if (res.status === 429) modelCooldownUntil.set(model, Date.now() + MODEL_COOLDOWN_MS);
+    throw new HttpError(res.status, text.slice(0, 200));
+  }
   const data = (await res.json()) as { choices?: { message?: { content?: string }; finish_reason?: string }[] };
   const text = data?.choices?.[0]?.message?.content;
   if (!text || !String(text).trim()) {
@@ -169,14 +191,28 @@ async function generatePrefill(
   if (!key) throw new Error("服务端没有模型密钥：请设置 LLM_API_KEY 或 MAGPIE_GATEWAY_KEY（默认读 ~/.dsh/.env）");
   const scoreLine = scoreEntry ? `AI 打分：${scoreEntry.score}（${scoreEntry.reason ?? ""}）\n` : "";
 
-  let model = MODEL;
-  let fields: PrefillFields;
-  try {
-    fields = await chatOnce(key, MODEL, cand, scoreLine);
-  } catch (e) {
-    if (!FALLBACK_MODEL || FALLBACK_MODEL === MODEL) throw e;
-    model = FALLBACK_MODEL;
-    fields = await chatOnce(key, FALLBACK_MODEL, cand, scoreLine);
+  const models = [MODEL, FALLBACK_MODEL].filter((m, i, arr) => m && arr.indexOf(m) === i);
+  const now = Date.now();
+  const ready = models.filter((m) => (modelCooldownUntil.get(m) ?? 0) <= now);
+  const cooling = models.filter((m) => (modelCooldownUntil.get(m) ?? 0) > now);
+  const attempts = ready.length > 0 ? ready : cooling;
+  let model = "";
+  let fields: PrefillFields | null = null;
+  let lastError: unknown = null;
+  for (const m of attempts) {
+    try {
+      fields = await chatOnce(key, m, cand, scoreLine);
+      model = m;
+      break;
+    } catch (e) {
+      lastError = e;
+    }
+  }
+  if (!fields) {
+    if (attempts.length > 0 && attempts.every((m) => (modelCooldownUntil.get(m) ?? 0) > Date.now())) {
+      throw new Error("模型接口触发限流或额度用尽（HTTP 429），请稍后点「重新预填」，或直接手动填写。");
+    }
+    throw lastError instanceof Error ? lastError : new Error(String(lastError));
   }
   if (!fields.before || fields.pitfalls.length === 0) {
     throw new Error("AI 返回的预填内容不完整（缺少新手原话或踩坑），请重试");
@@ -221,13 +257,17 @@ export async function prefillCandidate(
 interface WarmJob {
   cand: Candidate;
   scoreEntry?: { score: number; reason?: string };
+  attempts?: number;
 }
 
 /** 后台预热并发数：本机网关能承受的保守值，避免同时打太多请求 */
-const WARM_CONCURRENCY = 3;
+const WARM_CONCURRENCY = 2;
+const WARM_PAUSE_MS = 30_000;
 const warmQueue: WarmJob[] = [];
 const warmQueued = new Set<string>();
 let warmRunning = 0;
+let warmPausedUntil = 0;
+let warmTimer: ReturnType<typeof setTimeout> | null = null;
 
 /**
  * 后台预热一条候选的预填缓存（不阻塞调用方，失败静默）。
@@ -243,15 +283,35 @@ export function warmPrefill(cand: Candidate, scoreEntry?: { score: number; reaso
 }
 
 function drainWarmQueue(): void {
+  const now = Date.now();
+  if (warmPausedUntil > now) {
+    if (!warmTimer) {
+      warmTimer = setTimeout(() => {
+        warmTimer = null;
+        drainWarmQueue();
+      }, warmPausedUntil - now);
+    }
+    return;
+  }
   while (warmRunning < WARM_CONCURRENCY && warmQueue.length > 0) {
     const job = warmQueue.shift()!;
     warmRunning += 1;
     void prefillCandidate(job.cand, job.scoreEntry)
-      .catch(() => {
-        // 预热失败不影响页面：用户点开时仍会按需重试
+      .catch((e) => {
+        // 预热失败不影响页面：用户点开时仍会按需重试。
+        // 触发 429 时暂停整个预热队列一会儿，并把这条放回队尾稍后重试，避免连着打满限流。
+        if (isRateLimited(e)) {
+          warmPausedUntil = Date.now() + WARM_PAUSE_MS;
+          if ((job.attempts ?? 0) < 2 && !inFlight.has(job.cand.fingerprint) && !readPrefill(job.cand.fingerprint)) {
+            warmQueue.push({ ...job, attempts: (job.attempts ?? 0) + 1 });
+          }
+        }
       })
       .finally(() => {
-        warmQueued.delete(job.cand.fingerprint);
+        // 被放回队尾等待重试的，保留排队标记；其余释放，让之后可以重新预热
+        if (!warmQueue.some((j) => j.cand.fingerprint === job.cand.fingerprint)) {
+          warmQueued.delete(job.cand.fingerprint);
+        }
         warmRunning -= 1;
         drainWarmQueue();
       });
