@@ -13,7 +13,10 @@ import type { Candidate } from "./review";
 const PREFILL_DIR = path.join(process.cwd(), "data", "prefill");
 const BASE_URL = (process.env.LLM_BASE_URL || "http://127.0.0.1:3425/v1").replace(/\/+$/, "");
 const MODEL = process.env.LLM_MODEL || "trae-cn/deepseek-v4.1-flash";
-const FALLBACK_MODEL = process.env.LLM_MODEL_FALLBACK ?? "auto/qwen3.8-flash";
+const FALLBACK_MODELS = (process.env.LLM_MODEL_FALLBACK ?? "auto/qwen3.8-flash,zcode/GLM-5.4,qwenwork/deepseek-flash")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
 
 const GOALS = ["写作文案", "做PPT", "做海报", "数据分析", "办公自动化", "学习顾问", "生活助手"];
 
@@ -26,7 +29,7 @@ class HttpError extends Error {
 }
 
 /** 模型触发 429（限流/额度用尽）后的冷却时间：期间直接跳过它，避免白打请求 */
-const MODEL_COOLDOWN_MS = 120_000;
+const MODEL_COOLDOWN_MS = 60_000;
 const modelCooldownUntil = new Map<string, number>();
 
 function isRateLimited(err: unknown): boolean {
@@ -159,7 +162,7 @@ async function chatOnce(
     body: JSON.stringify({
       model,
       temperature: 0.3,
-      max_tokens: 900,
+      max_tokens: 1400,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         {
@@ -191,11 +194,13 @@ async function generatePrefill(
   if (!key) throw new Error("服务端没有模型密钥：请设置 LLM_API_KEY 或 MAGPIE_GATEWAY_KEY（默认读 ~/.dsh/.env）");
   const scoreLine = scoreEntry ? `AI 打分：${scoreEntry.score}（${scoreEntry.reason ?? ""}）\n` : "";
 
-  const models = [MODEL, FALLBACK_MODEL].filter((m, i, arr) => m && arr.indexOf(m) === i);
+  const models = [MODEL, ...FALLBACK_MODELS].filter((m, i, arr) => m && arr.indexOf(m) === i);
   const now = Date.now();
   const ready = models.filter((m) => (modelCooldownUntil.get(m) ?? 0) <= now);
-  const cooling = models.filter((m) => (modelCooldownUntil.get(m) ?? 0) > now);
-  const attempts = ready.length > 0 ? ready : cooling;
+  if (ready.length === 0) {
+    throw new Error("模型接口触发限流或额度用尽（HTTP 429），请稍后点「重新预填」，或直接手动填写。");
+  }
+  const attempts = ready;
   let model = "";
   let fields: PrefillFields | null = null;
   let lastError: unknown = null;
@@ -209,7 +214,7 @@ async function generatePrefill(
     }
   }
   if (!fields) {
-    if (attempts.length > 0 && attempts.every((m) => (modelCooldownUntil.get(m) ?? 0) > Date.now())) {
+    if (attempts.every((m) => (modelCooldownUntil.get(m) ?? 0) > Date.now())) {
       throw new Error("模型接口触发限流或额度用尽（HTTP 429），请稍后点「重新预填」，或直接手动填写。");
     }
     throw lastError instanceof Error ? lastError : new Error(String(lastError));
@@ -261,8 +266,8 @@ interface WarmJob {
 }
 
 /** 后台预热并发数：本机网关能承受的保守值，避免同时打太多请求 */
-const WARM_CONCURRENCY = 2;
-const WARM_PAUSE_MS = 30_000;
+const WARM_CONCURRENCY = 1;
+const WARM_PAUSE_MS = 20_000;
 const warmQueue: WarmJob[] = [];
 const warmQueued = new Set<string>();
 let warmRunning = 0;
