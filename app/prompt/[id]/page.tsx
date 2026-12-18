@@ -89,11 +89,18 @@ export default async function PromptDetailPage({ params }: { params: Promise<{ i
                 {MODEL_LABEL[m]}
               </span>
             ))}
-            {card.needsReview?.length ? (
-              <span className="meta-pill" style={{ background: "#fff3d6", color: "#8a5a00", borderColor: "#f0d79a" }}>
-                待人工确认：{card.needsReview.join("、")}
-              </span>
-            ) : null}
+              {card.needsReview?.length ? (
+                <>
+                  <span className="meta-pill" style={{ background: "#fff3d6", color: "#8a5a00", borderColor: "#f0d79a" }}>
+                    待人工确认：{card.needsReview.join("、")}
+                  </span>
+                  {process.env.NODE_ENV !== "production" ? (
+                    <Link href="/review" className="source-link">
+                      去审核页复核 →
+                    </Link>
+                  ) : null}
+                </>
+              ) : null}
           </div>
           {card.changeNote ? (
             <p className="kv" style={{ marginTop: 8 }}>
