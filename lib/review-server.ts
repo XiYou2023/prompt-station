@@ -81,12 +81,11 @@ function withReviewLock<T>(fn: () => T): T {
 }
 
 class WriteFailure extends Error {
-  constructor(
-    message: string,
-    readonly rolledBack: boolean,
-  ) {
+  rolledBack: boolean;
+  constructor(message: string, rolledBack: boolean) {
     super(message);
     this.name = "WriteFailure";
+    this.rolledBack = rolledBack;
   }
 }
 
