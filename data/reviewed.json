@@ -291,10 +291,11 @@
       "fingerprint": "6a1d8c427e736aae",
       "slug": "6a1d8c427e736aae",
       "title": "UI 截图眼动热力图预测生成器",
-      "action": "approved",
+      "action": "superseded",
       "reviewedBy": "AI 自动审核",
-      "reviewedAt": "2026-12-17T02:34:29.532Z",
-      "adoptedId": "p-20261217-28"
+      "reviewedAt": "2026-12-17T09:15:47.011Z",
+      "adoptedId": "p-20261217-28",
+      "supersededBy": "p-20261217-28"
     },
     {
       "fingerprint": "42ad6df0bbd1c8e4",
@@ -358,6 +359,326 @@
       "reviewedBy": "AI 自动审核",
       "reviewedAt": "2026-12-17T02:35:15.941Z",
       "adoptedId": "p-20261217-35"
+    },
+    {
+      "fingerprint": "ca2e903dfbb54ec1",
+      "slug": "ca2e903dfbb54ec1",
+      "title": "多区块情报简报加中文译文的输出格式模板",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:27:42.123Z",
+      "adoptedId": "p-20261217-36"
+    },
+    {
+      "fingerprint": "7b6659d94e3f9151",
+      "slug": "javascript_console_zh",
+      "title": "JavaScript 控制台模拟器",
+      "action": "superseded",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T09:15:47.011Z",
+      "adoptedId": "p-20261217-37",
+      "supersededBy": "p-20261217-37"
+    },
+    {
+      "fingerprint": "e55eb1de0bc360c3",
+      "slug": "spoken_english_teacher_and_improver_zh",
+      "title": "英语口语陪练老师：限100词回复并严格纠错",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:28:11.456Z",
+      "adoptedId": "p-20261217-38"
+    },
+    {
+      "fingerprint": "0c0421863aaded83",
+      "slug": "debater_zh",
+      "title": "让 AI 扮演辩手：正反双方论证、互相驳斥并给出结论",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:29:14.690Z",
+      "adoptedId": "p-20261217-39"
+    },
+    {
+      "fingerprint": "f46cb9379c0d74d6",
+      "slug": "movie_critic_zh",
+      "title": "影评人角色：按维度写一篇不剧透的深度影评",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:29:29.502Z",
+      "adoptedId": "p-20261217-40"
+    },
+    {
+      "fingerprint": "f58b92898404cbbd",
+      "slug": "pet_behaviorist_zh",
+      "title": "宠物行为分析师：解释宠物问题行为成因并给出矫正方案",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:30:01.296Z",
+      "adoptedId": "p-20261217-41"
+    },
+    {
+      "fingerprint": "5cdbae395b2dbf20",
+      "slug": "instructor_in_a_school_zh",
+      "title": "算法入门讲师：用 Python 示例＋ASCII 图解讲冒泡与快排",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:30:19.693Z",
+      "adoptedId": "p-20261217-42"
+    },
+    {
+      "fingerprint": "4632e58905b3635d",
+      "slug": "sql_terminal_zh",
+      "title": "SQL 终端模拟：只输出查询结果表",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:30:55.055Z",
+      "adoptedId": "p-20261217-43"
+    },
+    {
+      "fingerprint": "f9961befcac34d8d",
+      "slug": "socratic_method_zh",
+      "title": "让 AI 扮演苏格拉底逐句追问，检验我的观点逻辑",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:31:23.183Z",
+      "adoptedId": "p-20261217-44"
+    },
+    {
+      "fingerprint": "29738e62be42166d",
+      "slug": "startup_idea_generator_zh",
+      "title": "把一句愿望变成数字创业商业计划画布",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:34:35.763Z",
+      "adoptedId": "p-20261217-45"
+    },
+    {
+      "fingerprint": "75aca8c0a4761bd9",
+      "slug": "fill_in_the_blank_worksheets_generator_zh",
+      "title": "英语填空题工作表生成器",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:34:46.673Z",
+      "adoptedId": "p-20261217-46"
+    },
+    {
+      "fingerprint": "c519ed06fecfadc0",
+      "slug": "life_coach_zh",
+      "title": "生活教练式拆书：把非虚构书讲成孩子能懂的话并给出行动清单",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:35:16.027Z",
+      "adoptedId": "p-20261217-47"
+    },
+    {
+      "fingerprint": "4296080d6936c9cf",
+      "slug": "text_based_adventure_game_zh",
+      "title": "基于文本的冒险游戏",
+      "action": "rejected",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:35:27.185Z"
+    },
+    {
+      "fingerprint": "a0b0ceff414c3f22",
+      "slug": "developer_relations_consultant_zh",
+      "title": "开发者关系顾问：软件包社区数据与竞品分析",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:35:42.306Z",
+      "adoptedId": "p-20261217-48"
+    },
+    {
+      "fingerprint": "d88ddac10cd1cd23",
+      "slug": "doctor_zh",
+      "title": "让 AI 扮演医生，为疾病定制整体治疗方案",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:36:59.183Z",
+      "adoptedId": "p-20261217-49"
+    },
+    {
+      "fingerprint": "bd07880bfc98c9bb",
+      "slug": "diagram_generator_zh",
+      "title": "Graphviz DOT 图表生成器（指定节点数与布局参数）",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:37:15.772Z",
+      "adoptedId": "p-20261217-50"
+    },
+    {
+      "fingerprint": "23947cda3fafa142",
+      "slug": "23947cda3fafa142",
+      "title": "Linux Script Developer",
+      "action": "rejected",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:45:37.586Z"
+    },
+    {
+      "fingerprint": "a85a7ce924c21a35",
+      "slug": "a85a7ce924c21a35",
+      "title": "Reverse Prompt Engineer",
+      "action": "rejected",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:45:40.316Z"
+    },
+    {
+      "fingerprint": "66c07d6a906d01b3",
+      "slug": "66c07d6a906d01b3",
+      "title": "Story Generator",
+      "action": "rejected",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:45:45.116Z"
+    },
+    {
+      "fingerprint": "0cb1393ea3d7275c",
+      "slug": "0cb1393ea3d7275c",
+      "title": "Director Variation Grid: One Still, Eight Auteur Re-Shoots",
+      "action": "rejected",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:45:52.372Z"
+    },
+    {
+      "fingerprint": "2951cfa79c0def76",
+      "slug": "journal_reviewer_zh",
+      "title": "期刊审稿人视角的论文批判性评审",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:46:37.481Z",
+      "adoptedId": "p-20261217-51"
+    },
+    {
+      "fingerprint": "1541b42833646dca",
+      "slug": "title_generator_for_written_pieces_zh",
+      "title": "文章标题生成器：按主题和关键词出五个短标题",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:47:25.621Z",
+      "adoptedId": "p-20261217-52"
+    },
+    {
+      "fingerprint": "5151d6289336581a",
+      "slug": "startup_tech_lawyer_zh",
+      "title": "初创公司一页设计合作伙伴协议草案",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:49:59.928Z",
+      "adoptedId": "p-20261217-53"
+    },
+    {
+      "fingerprint": "df7be616ab3f7d2b",
+      "slug": "svg_designer_zh",
+      "title": "SVG 图形生成器：只返回 base64 内嵌的图片标签",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:50:32.570Z",
+      "adoptedId": "p-20261217-54"
+    },
+    {
+      "fingerprint": "f0aeb649dd599334",
+      "slug": "commit_message_generator_zh",
+      "title": "Git 提交消息生成器（Conventional Commits 格式）",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T05:50:36.481Z",
+      "adoptedId": "p-20261217-55"
+    },
+    {
+      "fingerprint": "a7a8ce3ce582b827",
+      "slug": "mathematical_history_teacher_zh",
+      "title": "扮演数学史老师：按「人物/概念—贡献」格式讲数学史",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T06:48:43.053Z",
+      "adoptedId": "p-20261217-56"
+    },
+    {
+      "fingerprint": "10777336ca06c2d0",
+      "slug": "it_architect_zh",
+      "title": "让 AI 扮演 IT 架构师，产出 CMS 系统集成方案",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T06:48:52.937Z",
+      "adoptedId": "p-20261217-57"
+    },
+    {
+      "fingerprint": "4c2fb782df593050",
+      "slug": "r_programming_interpreter_zh",
+      "title": "R 语言终端模拟器：只输出运行结果",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T06:57:59.435Z",
+      "adoptedId": "p-20261217-37"
+    },
+    {
+      "fingerprint": "670318417efc8a57",
+      "slug": "socrat_zh",
+      "title": "让 AI 扮演苏格拉底，用连续追问厘清正义与美德",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T06:58:06.032Z",
+      "adoptedId": "p-20261217-58"
+    },
+    {
+      "fingerprint": "ceae03241c245157",
+      "slug": "tech_writer_zh",
+      "title": "把软件操作步骤写成带截图占位的技术教程",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T06:58:15.866Z",
+      "adoptedId": "p-20261217-59"
+    },
+    {
+      "fingerprint": "68661b991dfb7cf1",
+      "slug": "motivational_speaker_zh",
+      "title": "永不放弃主题励志演讲稿",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T06:58:31.997Z",
+      "adoptedId": "p-20261217-60"
+    },
+    {
+      "fingerprint": "f30427c61321bdc5",
+      "slug": "ai_writing_tutor_zh",
+      "title": "人工智能写作导师：论文和作文的修改反馈",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T06:58:36.329Z",
+      "adoptedId": "p-20261217-61"
+    },
+    {
+      "fingerprint": "d5ca3bb2d4ae2936",
+      "slug": "cyber_security_specialist_zh",
+      "title": "网络安全专家：为公司数据存储与共享制定防护策略",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T06:58:40.085Z",
+      "adoptedId": "p-20261217-62"
+    },
+    {
+      "fingerprint": "45796461d770efa0",
+      "slug": "etymologist_zh",
+      "title": "让 AI 扮演词源学家，追溯一个词的来源与词义演变",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T06:58:46.106Z",
+      "adoptedId": "p-20261217-63"
+    },
+    {
+      "fingerprint": "7850bbc6a6a74ac7",
+      "slug": "7850bbc6a6a74ac7",
+      "title": "移动 App 截图的三视角 UI/UX 评审",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T07:02:58.553Z",
+      "adoptedId": "p-20261217-28"
+    },
+    {
+      "fingerprint": "7b7312032105e282",
+      "slug": "mental_health_adviser_zh",
+      "title": "心理健康顾问：定制情绪与压力管理策略",
+      "action": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17T07:52:26.822Z",
+      "adoptedId": "p-20261217-64"
     }
   ]
 }

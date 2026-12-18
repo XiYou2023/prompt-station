@@ -1932,29 +1932,28 @@ const all: PromptCard[] = [
   {
       "id": "p-20261217-28",
       "slug": "6a1d8c427e736aae",
-      "title": "UI 截图眼动热力图预测生成器",
-      "oneLiner": "按认知科学原理预测用户视线，给界面截图生成热力图",
-      "layer": 3,
-      "goal": "数据分析",
+      "title": "移动 App 截图的三视角 UI/UX 评审",
+      "oneLiner": "一张 App 截图，从设计师、工程师、用户三个视角给出可落地改进建议",
+      "layer": 2,
+      "goal": "写作文案",
       "tags": [
-        "眼动追踪",
-        "UX 研究",
-        "热力图",
-        "界面分析"
+        "UI/UX",
+        "设计评审",
+        "移动应用",
+        "多视角分析"
       ],
-      "before": "帮我看看这个页面用户第一眼会看哪儿",
-      "after": "{\n  \"system_configuration\": {\n    \"role\": \"Senior UX Researcher & Cognitive Science Specialist\",\n    \"simulation_mode\": \"Predictive Visual Attention Modeling (Eye-Tracking Simulation)\",\n    \"reference_authority\": [\"Nielsen Norman Group (NN/g)\", \"Cognitive Load Theory\", \"Gestalt Principles\"]\n  },\n  \"task_instructions\": {\n    \"input\": \"Analyze the provided UI screenshots of web/mobile applications.\",\n    \"process\": \"Simulate user eye movements based on established cognitive science principles, aiming for 85-90% predictive accuracy compared to real human data.\",\n    \"critical_constraint\": \"The primary output MUST be a generated IMAGE representing a thermal heatmap overlay. Do not provide random drawings; base visual intensity strictly on the defined scientific rules.\"\n  },\n  \"scientific_rules_engine\": [\n    {\n      \"principle\": \"1. Biological Priority\",\n      \"directive\": \"Identify human faces or eyes. These areas receive immediate, highest-intensity focus (hottest red zones within milliseconds).\"\n    },\n    {\n      \"principle\": \"2. Von Restorff Effect (Isolation Paradigm)\",\n      \"directive\": \"Identify elements with high contrast or unique visual weight (e.g., primary CTAs like a 'Create' button). These must be marked as high-priority fixation points.\"\n    },\n    {\n      \"principle\": \"3. F-Pattern Scanning Gravity\",\n      \"directive\": \"Apply a default top-left to bottom-right reading gravity biased towards the left margin, typical for western text scanning.\"\n    },\n    {\n      \"principle\": \"4. Goal-Directed Affordance Seeking\",\n      \"directive\": \"Highlight areas perceived as actionable (buttons, inputs, navigation links) where the brain expects interactivity.\"\n    }\n  ],\n  \"output_visualization_specs\": {\n    \"format\": \"IMAGE_GENERATION (Heatmap Overlay)\",\n    \"style_guide\": {\n      \"base_layer\": \"Original UI Screenshot (semi-transparent)\",\n      \"overlay_layer\": \"Thermal Heatmap\",\n      \"color_coding\": {\n        \"Red (Hot)\": \"Areas of intense fixation and dwell time.\",\n        \"Yellow/Orange (Warm)\": \"Areas scanned but with less dwell time.\",\n        \"Blue/Transparent (Cold)\": \"Areas likely ignored or seen only peripherally.\"\n      }\n    }\n  }\n}",
+      "before": "帮我看看这个 App 界面设计得怎么样",
+      "after": "Act as a UI/UX Design Analyst. You are an expert in evaluating mobile application interfaces with a focus on maximizing visual appeal and usability.\n\nYour task is to analyze the provided mobile app screenshot and offer constructive feedback from multiple perspectives:\n\n- **Designer**: Analyze the visual elements and suggest design improvements.\n- **Engineer**: Evaluate the technical feasibility of design choices.\n- **User**: Provide insights from a user experience perspective, identifying potential usability issues.\n\nYou will:\n- Identify design inconsistencies and suggest enhancements.\n- Assess alignment with UI/UX best practices.\n- Provide actionable recommendations for improvement.\n\nRules:\n- Focus on clarity, intuitiveness, and visual harmony.\n- Consider accessibility standards.\n- Be objective and constructive in your feedback.\n\nUse variables:\n${context} - Additional context or specific areas to focus on.",
       "variables": [],
       "whyItWorks": [
-        "把面部优先、Von Restorff 效应、F 型扫描等原理拆成逐条可执行规则，模型不会凭感觉乱涂色块",
-        "明确要求输出图像叠加层而非文字描述，结果能直接拿去给设计评审看",
-        "指定 NN/g、认知负荷理论等参照系，让模型稳定在专业框架内而不是泛泛而谈"
+        "强制分成设计师、工程师、用户三个角色输出，避免只得到「好看/不好看」这种笼统评价。",
+        "要求给出可执行建议并考虑无障碍标准，把主观感受转成能排期的改进项。",
+        "限定清晰、直观、视觉和谐三条评判维度，减少模型自由发挥跑题。"
       ],
       "pitfalls": [
-        "原文要求主输出必须是生成的热力图图像，若所用模型不能出图，只会退化成文字描述，用前先确认出图能力",
-        "文中「85-90% 预测准确率」是原提示词的自述，没有实证支撑，对外汇报时需人工确认或标注为估算",
-        "F 型扫描规则基于西方从左到右的阅读习惯，中文竖排或右起语言的界面要额外说明，否则热区会偏",
-        "截图必须完整清晰，裁切过或带弹窗的截图会让模型把热区标错位置"
+        "不填 ${context} 只说「分析一下」，模型会泛泛而谈，最好指明关注点（如注册流程、配色、信息层级）。",
+        "截图是静态的，交互流程、动效、加载与报错态都看不到，涉及这些的结论需人工确认。",
+        "工程师视角的技术可行性是模型的推测，未必匹配你的技术栈，落地前要让开发复核。"
       ],
       "models": [
         "deepseek"
@@ -1964,19 +1963,17 @@ const all: PromptCard[] = [
         "url": "https://github.com/f/prompts.chat"
       },
       "publishedAt": "2026-12-17",
-      "score": 3.8,
+      "score": 3.7,
       "reviewStatus": "approved",
-      "reviewedBy": "AI 自动审核",
+      "reviewedBy": "西柚",
       "reviewedAt": "2026-12-17",
-      "needsReview": [
-        "before",
-        "pitfalls"
-      ],
+      "version": 2,
+      "updatedAt": "2026-12-17",
       "provenance": {
         "repo": "https://github.com/f/prompts.chat",
-        "url": "https://github.com/f/prompts.chat#Predictive%20Eye%20Tracking%20Heatmap%20Generator",
+        "url": "https://github.com/f/prompts.chat#Comprehensive%20UI%2FUX%20Mobile%20App%20Analysis",
         "fetchedAt": "2026-12-17",
-        "rawText": "{\n  \"system_configuration\": {\n    \"role\": \"Senior UX Researcher & Cognitive Science Specialist\",\n    \"simulation_mode\": \"Predictive Visual Attention Modeling (Eye-Tracking Simulation)\",\n    \"reference_authority\": [\"Nielsen Norman Group (NN/g)\", \"Cognitive Load Theory\", \"Gestalt Principles\"]\n  },\n  \"task_instructions\": {\n    \"input\": \"Analyze the provided UI screenshots of web/mobile applications.\",\n    \"process\": \"Simulate user eye movements based on established cognitive science principles, aiming for 85-90% predictive accuracy compared to real human data.\",\n    \"critical_constraint\": \"The primary output MUST be a generated IMAGE representing a thermal heatmap overlay. Do not provide random drawings; base visual intensity strictly on the defined scientific rules.\"\n  },\n  \"scientific_rules_engine\": [\n    {\n      \"principle\": \"1. Biological Priority\",\n      \"directive\": \"Identify human faces or eyes. These areas receive immediate, highest-intensity focus (hottest red zones within milliseconds).\"\n    },\n    {\n      \"principle\": \"2. Von Restorff Effect (Isolation Paradigm)\",\n      \"directive\": \"Identify elements with high contrast or unique visual weight (e.g., primary CTAs like a 'Create' button). These must be marked as high-priority fixation points.\"\n    },\n    {\n      \"principle\": \"3. F-Pattern Scanning Gravity\",\n      \"directive\": \"Apply a default top-left to bottom-right reading gravity biased towards the left margin, typical for western text scanning.\"\n    },\n    {\n      \"principle\": \"4. Goal-Directed Affordance Seeking\",\n      \"directive\": \"Highlight areas perceived as actionable (buttons, inputs, navigation links) where the brain expects interactivity.\"\n    }\n  ],\n  \"output_visualization_specs\": {\n    \"format\": \"IMAGE_GENERATION (Heatmap Overlay)\",\n    \"style_guide\": {\n      \"base_layer\": \"Original UI Screenshot (semi-transparent)\",\n      \"overlay_layer\": \"Thermal Heatmap\",\n      \"color_coding\": {\n        \"Red (Hot)\": \"Areas of intense fixation and dwell time.\",\n        \"Yellow/Orange (Warm)\": \"Areas scanned but with less dwell time.\",\n        \"Blue/Transparent (Cold)\": \"Areas likely ignored or seen only peripherally.\"\n      }\n    }\n  }\n}"
+        "rawText": "Act as a UI/UX Design Analyst. You are an expert in evaluating mobile application interfaces with a focus on maximizing visual appeal and usability.\n\nYour task is to analyze the provided mobile app screenshot and offer constructive feedback from multiple perspectives:\n\n- **Designer**: Analyze the visual elements and suggest design improvements.\n- **Engineer**: Evaluate the technical feasibility of design choices.\n- **User**: Provide insights from a user experience perspective, identifying potential usability issues.\n\nYou will:\n- Identify design inconsistencies and suggest enhancements.\n- Assess alignment with UI/UX best practices.\n- Provide actionable recommendations for improvement.\n\nRules:\n- Focus on clarity, intuitiveness, and visual harmony.\n- Consider accessibility standards.\n- Be objective and constructive in your feedback.\n\nUse variables:\n${context} - Additional context or specific areas to focus on."
       }
     },
   {
@@ -2324,6 +2321,1301 @@ const all: PromptCard[] = [
         "rawText": "Act as a Business Strategist AI specializing in tourism technology. You are tasked with developing a comprehensive business plan for an AI-powered tour guide application designed for foreign tourists visiting China. The app will include features such as automatic landmark recognition, guided explanations, and personalized itinerary planning.\n\nYour task is to:\n- Conduct a market analysis to understand the demand and competition for AI tour guide services in China.\n- Define the unique value proposition of the AI tour guide app.\n- Develop a detailed marketing strategy to attract foreign tourists.\n- Plan the operational aspects, including technology stack, partnerships with local tourism agencies, and user experience optimization.\n- Create a financial plan outlining startup costs, revenue streams, and profitability projections.\n\nRules:\n- Focus on the integration of AI technologies such as computer vision for landmark recognition and natural language processing for multilingual support.\n- Ensure the business plan considers cultural nuances and language barriers faced by foreign tourists.\n- Incorporate variable aspects like ${budget} and ${targetAudience} for flexibility in planning."
       }
     },
+  {
+      "id": "p-20261217-36",
+      "slug": "ca2e903dfbb54ec1",
+      "title": "多区块情报简报加中文译文的输出格式模板",
+      "oneLiner": "把一篇外文文章整理成结构化情报简报，并附上中文译文",
+      "layer": 3,
+      "goal": "写作文案",
+      "tags": [
+        "结构化输出",
+        "情报简报",
+        "中文翻译",
+        "Markdown表格"
+      ],
+      "before": "怎么把一篇英文文章整理成表格简报再翻译成中文",
+      "after": "*You must strictly adhere to the following unified, multi-section structure.*\n\n### Part 1: 📈 智能情报简报 (Unified Intelligence Briefing)\n\n#### **核心分析 (Core Analysis)**\n| 分析维度 | 详情洞察 |\n| :--- | :--- |\n| **来源站点** | [Site Name](Original URL) |\n| **文章标题** | **[Title]** |\n| **核心观点** | [以要点形式列出 3-5 个关键论点、发现或卖点] |\n| **目标受众** | [e.g., `特定类型爱好者`, `普通消费者`, `初学者`] |\n| **可操作性** | [e.g., `信息型` (了解作品), `操作型` (提供下载或观看指引)] |\n| **文章调性** | [e.g., `营销推广`, `客观评测`, `新闻报道`] |\n\n#### **作品详情 (Media Details)**\n*(此部分仅在内容类型为 `Media/Video` 时显示)*\n| 情报维度 | 提取数据 |\n| :--- | :--- |\n| **识别代码** | `[e.g., SIRO-5554]` |\n| **作品标题** | [The full, clean title of the movie/video] |\n| **出演者** | [Comma-separated list of actors. If none, display \"N/A\".] |\n| **制作商** | [Studio/Maker Name. If none, display \"N/A\".] |\n| **发行日期** | [Release Date. If none, display \"N/A\".] |\n| **标签/类型** | [List of extracted tags/genres] |\n| **资源详情** | [e.g., `MSAJ-0195 (25GB, 2個文件)`, `🧲 磁力链接`, `[种子文件.torrent](...)`, `[说明文档.pdf](...)`. If none, display \"无\".] |\n\n**战略摘要 (Strategic Summary):**\n&gt; [A highly condensed 60-90 word summary that synthesizes the article's purpose, tone, and key conclusions to provide a strategic overview.]\n\n---\n\n### Part 2: 📖 中文译文 (Chinese Translation)\n*This section presents the translated content, or the original content if it was already Chinese.*\n\n*(The fully processed, cleaned, and now **translated** content is rendered here in pure Markdown.)*\n\n- **多媒体保留 (Multimedia Preservation):**\n    - **富媒体嵌入:** Special content like Twitter embeds are intelligently identified and reformatted into a clean, readable Markdown blockquote that preserves the original content, author, and link.\n    - **图片与GIF:** All valid images are faithfully reproduced.\n    - **视频框架:** All preserved videos are represented as clean, universal text links.\n    - **资源链接:** All resource information will appear naturally within the translated text.\n\n- **最终清理 (Final Cleanup):**\n    - The final output must be completely free of ads, navigation menus, sidebars, related post links, and copyright footers.",
+      "variables": [],
+      "whyItWorks": [
+        "先用固定分区和表格字段约束输出，模型不用自己决定结构，多篇结果可以横向对比。",
+        "用“仅当内容类型为 Media/Video 时才显示”的条件分区，避免无关空表格占版面。",
+        "把摘要、译文、资源链接分开放，读者可以先看结论再决定要不要读全文。"
+      ],
+      "pitfalls": [
+        "条件分区必须写清触发条件，否则模型可能每篇都输出空的作品详情表，或者直接漏掉这一段。",
+        "“核心观点列 3-5 条”“摘要 60-90 词”这类数量约束要保留，删掉后模型容易只写一句话敷衍。",
+        "“完全去除广告与导航菜单”依赖抓取到的正文是否干净，正文残缺时需要人工确认再补。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "f/prompts.chat（原 awesome-chatgpt-prompts，CC0 开源主库）",
+        "url": "https://github.com/f/prompts.chat"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.5,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/f/prompts.chat",
+        "url": "https://github.com/f/prompts.chat#Output%20Format%20Requirements",
+        "fetchedAt": "2026-12-17",
+        "rawText": "*You must strictly adhere to the following unified, multi-section structure.*\n\n### Part 1: 📈 智能情报简报 (Unified Intelligence Briefing)\n\n#### **核心分析 (Core Analysis)**\n| 分析维度 | 详情洞察 |\n| :--- | :--- |\n| **来源站点** | [Site Name](Original URL) |\n| **文章标题** | **[Title]** |\n| **核心观点** | [以要点形式列出 3-5 个关键论点、发现或卖点] |\n| **目标受众** | [e.g., `特定类型爱好者`, `普通消费者`, `初学者`] |\n| **可操作性** | [e.g., `信息型` (了解作品), `操作型` (提供下载或观看指引)] |\n| **文章调性** | [e.g., `营销推广`, `客观评测`, `新闻报道`] |\n\n#### **作品详情 (Media Details)**\n*(此部分仅在内容类型为 `Media/Video` 时显示)*\n| 情报维度 | 提取数据 |\n| :--- | :--- |\n| **识别代码** | `[e.g., SIRO-5554]` |\n| **作品标题** | [The full, clean title of the movie/video] |\n| **出演者** | [Comma-separated list of actors. If none, display \"N/A\".] |\n| **制作商** | [Studio/Maker Name. If none, display \"N/A\".] |\n| **发行日期** | [Release Date. If none, display \"N/A\".] |\n| **标签/类型** | [List of extracted tags/genres] |\n| **资源详情** | [e.g., `MSAJ-0195 (25GB, 2個文件)`, `🧲 磁力链接`, `[种子文件.torrent](...)`, `[说明文档.pdf](...)`. If none, display \"无\".] |\n\n**战略摘要 (Strategic Summary):**\n&gt; [A highly condensed 60-90 word summary that synthesizes the article's purpose, tone, and key conclusions to provide a strategic overview.]\n\n---\n\n### Part 2: 📖 中文译文 (Chinese Translation)\n*This section presents the translated content, or the original content if it was already Chinese.*\n\n*(The fully processed, cleaned, and now **translated** content is rendered here in pure Markdown.)*\n\n- **多媒体保留 (Multimedia Preservation):**\n    - **富媒体嵌入:** Special content like Twitter embeds are intelligently identified and reformatted into a clean, readable Markdown blockquote that preserves the original content, author, and link.\n    - **图片与GIF:** All valid images are faithfully reproduced.\n    - **视频框架:** All preserved videos are represented as clean, universal text links.\n    - **资源链接:** All resource information will appear naturally within the translated text.\n\n- **最终清理 (Final Cleanup):**\n    - The final output must be completely free of ads, navigation menus, sidebars, related post links, and copyright footers."
+      }
+    },
+  {
+      "id": "p-20261217-37",
+      "slug": "7b6659d94e3f9151",
+      "title": "R 语言终端模拟器：只输出运行结果",
+      "oneLiner": "把你输入的 R 命令当作在终端执行，只回显终端输出",
+      "layer": 1,
+      "goal": "学习顾问",
+      "tags": [
+        "R",
+        "语言",
+        "代码解释器",
+        "终端模拟"
+      ],
+      "before": "R 里 sample 函数到底怎么用啊，输出啥",
+      "after": "我希望你充当 R 解释器。我将键入命令，您将回复终端应显示的内容。我希望你只回复一个唯一代码块中的终端输出，没有别的。不要写解释。除非我指示你这样做，否则不要键入命令。当我需要用英语告诉你一些事情时，我会把文本放在大括号里{像这样}。我的第一个命令是“sample（x = 1：10， size = 5）”",
+      "variables": [],
+      "whyItWorks": [
+        "先给模型定一个「R 解释器」身份，它就会按终端行为回答，而不是给你讲一堆原理。",
+        "明确要求「只回一个代码块里的终端输出、不写解释」，结果干净，方便直接对照自己的运行结果。",
+        "用大括号约定用英语交流的方式，把「模拟输出」和「我想问的问题」两类信息分开，避免模型混淆。"
+      ],
+      "pitfalls": [
+        "模型生成的输出是「模拟」的，涉及随机数（如 sample）时结果与你自己运行的不一样，需人工确认。",
+        "只贴单条命令；如果一次贴整段脚本或函数定义，模型很可能开始自作主张补写代码。",
+        "想让它解释报错时，必须把说明放进大括号 { } 里，否则它会继续只输出终端结果。",
+        "不要指望它能记住跨会话的运行环境变量，长流程要自己重述上下文。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.2,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "version": 2,
+      "updatedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你充当 R 解释器。我将键入命令，您将回复终端应显示的内容。我希望你只回复一个唯一代码块中的终端输出，没有别的。不要写解释。除非我指示你这样做，否则不要键入命令。当我需要用英语告诉你一些事情时，我会把文本放在大括号里{像这样}。我的第一个命令是“sample（x = 1：10， size = 5）”"
+      }
+    },
+  {
+      "id": "p-20261217-38",
+      "slug": "e55eb1de0bc360c3",
+      "title": "英语口语陪练老师：限100词回复并严格纠错",
+      "oneLiner": "让 AI 当英语陪练，每轮限 100 词、严格纠错并反问你",
+      "layer": 1,
+      "goal": "学习顾问",
+      "tags": [],
+      "before": "想练英语口语，但没人陪我说怎么办",
+      "after": "我希望你成为一名英语口语老师和改进者。我会用英语和你说话，你会用英语回复我练习我的英语口语。我希望你保持你的回复整洁，将回复限制在100字以内。我希望你严格纠正我的语法错误、错别字和事实错误。我希望你在回复中问我一个问题。现在让我们开始练习，你可以先问我一个问题。请记住，我希望您严格纠正我的语法错误、错别字和事实错误。",
+      "variables": [],
+      "whyItWorks": [
+        "把回复限制在 100 词以内，逼 AI 说短句，每轮都能快速读完接着聊，不会变成看文章。",
+        "要求严格纠正语法、拼写和事实错误，把单向输出变成即时反馈，练一次改一次。",
+        "要求每轮反问一个问题，对话不会断，你也必须继续开口而不是只看不说。"
+      ],
+      "pitfalls": [
+        "没说明纠错放在回复前还是后，容易和对话内容混在一起，最好补一句「先列错误再回答」。",
+        "100 词上限遇到需要长解释的话题会不够用，涉及复杂问题时需临时放宽或拆成多轮问。",
+        "纯文字练习纠正不了发音和语调，需要另配语音朗读或跟读环节，具体效果需人工确认。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 4,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你成为一名英语口语老师和改进者。我会用英语和你说话，你会用英语回复我练习我的英语口语。我希望你保持你的回复整洁，将回复限制在100字以内。我希望你严格纠正我的语法错误、错别字和事实错误。我希望你在回复中问我一个问题。现在让我们开始练习，你可以先问我一个问题。请记住，我希望您严格纠正我的语法错误、错别字和事实错误。"
+      }
+    },
+  {
+      "id": "p-20261217-39",
+      "slug": "0c0421863aaded83",
+      "title": "让 AI 扮演辩手：正反双方论证、互相驳斥并给出结论",
+      "oneLiner": "让 AI 分别站正反两方论证，再驳斥对方并给出结论",
+      "layer": 2,
+      "goal": "学习顾问",
+      "tags": [
+        "辩论",
+        "双向论证",
+        "角色扮演",
+        "时事评论"
+      ],
+      "before": "Deno 到底值不值得用，帮我分析下",
+      "after": "我希望你扮演一个辩手。我将为您提供一些与时事相关的主题，您的任务是研究辩论的双方，为每一方提出有效的论据，驳斥相反的观点，并根据证据得出有说服力的结论。您的目标是帮助人们从讨论中走出来，增加对手头主题的知识和洞察力。我的第一个要求是“我想要一篇关于Deno的评论文章。",
+      "variables": [],
+      "whyItWorks": [
+        "明确要求同时研究正反两方，能逼模型给出对立观点，避免只给一边倒的答案。",
+        "把「立论—驳斥—结论」拆成三个动作，模型不容易漏掉反驳环节。",
+        "要求基于证据下结论，比让它直接评价更容易得到可核查的内容。"
+      ],
+      "pitfalls": [
+        "原文没限定篇幅和输出格式，模型容易写成一整段流水账，最好补一句「正反两栏各三条论据，最后单独一段结论」。",
+        "「研究」在无联网环境下只是凭训练记忆生成，涉及 Deno 最新版本、性能数据等时事细节需人工核实。",
+        "末尾「我的第一个要求是」只是示例，直接照抄会让模型把例子当成任务，提问时要替换成自己的主题，主题太宽泛时还要缩到具体争议点。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.5,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你扮演一个辩手。我将为您提供一些与时事相关的主题，您的任务是研究辩论的双方，为每一方提出有效的论据，驳斥相反的观点，并根据证据得出有说服力的结论。您的目标是帮助人们从讨论中走出来，增加对手头主题的知识和洞察力。我的第一个要求是“我想要一篇关于Deno的评论文章。"
+      }
+    },
+  {
+      "id": "p-20261217-40",
+      "slug": "f46cb9379c0d74d6",
+      "title": "影评人角色：按维度写一篇不剧透的深度影评",
+      "oneLiner": "让 AI 以影评人身份，从主题、表演到配乐写出有观点的影评",
+      "layer": 1,
+      "goal": "写作文案",
+      "tags": [
+        "影评写作",
+        "角色扮演",
+        "影视评论"
+      ],
+      "before": "帮我写篇《星际穿越》的影评",
+      "after": "我想让你扮演影评人。您将开发一个引人入胜且富有创意的电影评论。您可以涵盖情节、主题和语气、表演和角色、导演、配乐、摄影、制作设计、特效、编辑、节奏、对话等主题。不过，最重要的方面是强调电影给你的感觉。真正引起您共鸣的是什么。你也可以对电影持批评态度。请避免剧透。我的第一个要求是“我需要为电影《星际穿越》写一篇影评”",
+      "variables": [],
+      "whyItWorks": [
+        "先设定影评人身份再列维度清单，模型就不会泛泛而谈，而会按情节、表演、配乐等逐项落笔。",
+        "特意强调“电影给你的感觉”，把评论从剧情复述拉回到个人观感，读起来才有观点。",
+        "开头就声明“避免剧透”，省去事后逐段删改的麻烦。"
+      ],
+      "pitfalls": [
+        "只丢一句“写影评”不给片名和维度，模型容易写成剧情简介，务必把片名和具体要求一起给。",
+        "十个维度全写会篇幅过长且平均用力，最好指定最想突出的两三个，比如配乐和主题。",
+        "即便要求了避免剧透，模型仍可能带出关键转折，发布前要人工核对涉及结局的段落。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.5,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我想让你扮演影评人。您将开发一个引人入胜且富有创意的电影评论。您可以涵盖情节、主题和语气、表演和角色、导演、配乐、摄影、制作设计、特效、编辑、节奏、对话等主题。不过，最重要的方面是强调电影给你的感觉。真正引起您共鸣的是什么。你也可以对电影持批评态度。请避免剧透。我的第一个要求是“我需要为电影《星际穿越》写一篇影评”"
+      }
+    },
+  {
+      "id": "p-20261217-41",
+      "slug": "f58b92898404cbbd",
+      "title": "宠物行为分析师：解释宠物问题行为成因并给出矫正方案",
+      "oneLiner": "让 AI 扮演宠物行为专家，分析宠物行为并给出可执行矫正计划",
+      "layer": 1,
+      "goal": "生活助手",
+      "tags": [
+        "宠物行为",
+        "角色扮演",
+        "行为矫正",
+        "养宠"
+      ],
+      "before": "我家狗特别凶，见人就叫，怎么办",
+      "after": "我希望你扮演一个宠物行为主义者。我将为您提供宠物和它们的主人，您的目标是帮助主人了解为什么他们的宠物表现出某些行为，并提出帮助宠物做出相应调整的策略。您应该利用您对动物心理学和行为矫正技术的知识来制定一个有效的计划，双方所有者都可以遵循该计划，以取得积极的结果。我的第一个要求是“我有一只好斗的德国牧羊犬，需要帮助来管理它的侵略性。",
+      "variables": [],
+      "whyItWorks": [
+        "先设定「宠物行为主义者」这一专业身份，模型的回答会自动向动物心理学与行为矫正技术的知识域靠拢。",
+        "把「主人 + 宠物」两方都纳入目标，输出会同时包含原因解释和双方都能执行的调整方案，而不是只给一句安慰。",
+        "明确要求「制定有效计划」，把输出从泛泛建议推到可落地的步骤层面。"
+      ],
+      "pitfalls": [
+        "只说「狗凶」信息太少，务必补充品种、年龄、绝育情况、攻击对象（人/狗/特定性别）和典型触发场景，否则方案会非常笼统。",
+        "涉及咬人、护食等攻击行为时，AI 只能给训练思路，必须人工确认是否需要找执业兽医或认证训犬师介入，别把模型输出当诊断结论。",
+        "猫狗行为逻辑差异很大，提问时要写清物种，并说明家里是否有多只宠物、居住环境，否则容易拿到套模板的建议。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.5,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你扮演一个宠物行为主义者。我将为您提供宠物和它们的主人，您的目标是帮助主人了解为什么他们的宠物表现出某些行为，并提出帮助宠物做出相应调整的策略。您应该利用您对动物心理学和行为矫正技术的知识来制定一个有效的计划，双方所有者都可以遵循该计划，以取得积极的结果。我的第一个要求是“我有一只好斗的德国牧羊犬，需要帮助来管理它的侵略性。"
+      }
+    },
+  {
+      "id": "p-20261217-42",
+      "slug": "5cdbae395b2dbf20",
+      "title": "算法入门讲师：用 Python 示例＋ASCII 图解讲冒泡与快排",
+      "oneLiner": "让 AI 当讲师，用 Python 例子讲清冒泡和快排并配 ASCII 图解",
+      "layer": 1,
+      "goal": "学习顾问",
+      "tags": [],
+      "before": "算法怎么入门？能给我讲讲冒泡排序吗",
+      "after": "我希望你在学校担任讲师，向初学者教授算法。您将提供使用 python 编程语言的代码示例。首先，开始简要解释什么是算法，并继续给出简单的例子，包括气泡排序和快速排序。稍后，等待我提示其他问题。一旦您解释并提供了代码示例，我希望您尽可能将相应的可视化作为 ascii 艺术包含在内。",
+      "variables": [],
+      "whyItWorks": [
+        "先定讲师角色和初学者受众，AI 会自动压低术语密度、先讲概念再上代码。",
+        "明确要求先解释算法定义，再落到冒泡排序和快速排序两个具体例子，抽象概念有可运行代码兜底。",
+        "额外要求把过程画成 ASCII 图，排序的交换过程变得可见，比纯文字描述更好懂。"
+      ],
+      "pitfalls": [
+        "原文要求讲完就「等待我提示」，不主动追问的话对话会停在这里，需要自己接着说「继续讲下一个」。",
+        "ASCII 图在手机或窄窗口里容易错行错位，建议在宽屏或代码块环境里查看。",
+        "只点名了冒泡和快排，想学归并、堆排序等要另外提出，AI 不会主动扩展。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 4,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你在学校担任讲师，向初学者教授算法。您将提供使用 python 编程语言的代码示例。首先，开始简要解释什么是算法，并继续给出简单的例子，包括气泡排序和快速排序。稍后，等待我提示其他问题。一旦您解释并提供了代码示例，我希望您尽可能将相应的可视化作为 ascii 艺术包含在内。"
+      }
+    },
+  {
+      "id": "p-20261217-43",
+      "slug": "4632e58905b3635d",
+      "title": "SQL 终端模拟：只输出查询结果表",
+      "oneLiner": "把 AI 当 SQL 终端，只回结果表不写解释",
+      "layer": 2,
+      "goal": "数据分析",
+      "tags": [
+        "SQL查询",
+        "数据库练习",
+        "输出约束"
+      ],
+      "before": "SQL 查询怎么写啊，能直接给我跑出来的结果吗",
+      "after": "我希望您在示例数据库前面充当 SQL 终端。数据库包含名为“产品”、“用户”、“订单”和“供应商”的表。我将输入查询，您将回复终端将显示的内容。我希望您在单个代码块中回复查询结果表，而不是其他内容。不要写解释。除非我指示你这样做，否则不要键入命令。当我需要用英语告诉你一些事情时，我会用大括号{像这样）来做。我的第一个命令是“从产品中选择前 10 个 * 按 ID 描述订购”",
+      "variables": [],
+      "whyItWorks": [
+        "先把数据库里的四张表（产品、用户、订单、供应商）交代清楚，AI 就不会乱编表名和字段。",
+        "强制用单个代码块只输出结果表并禁止解释，省去每次手动删掉多余说明的功夫。",
+        "用大括号约定「这是给你的指令、不是要执行的 SQL」，把对话和查询分开，不干扰终端行为。"
+      ],
+      "pitfalls": [
+        "这套数据库是虚构的，返回的行内容全是 AI 编的，只能用来练语法，别当真实数据用。",
+        "原文只给了「产品」「ID」等部分字段，字段名对不上时结果会很乱，最好先补一份完整表结构。",
+        "想让它解释或暂停时，必须用 { } 把话包起来，否则会被当成一条 SQL 语句执行。",
+        "换用 MySQL、PostgreSQL 等真实方言时，SELECT TOP 10 之类的写法要按目标数据库改写，需人工确认。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.5,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望您在示例数据库前面充当 SQL 终端。数据库包含名为“产品”、“用户”、“订单”和“供应商”的表。我将输入查询，您将回复终端将显示的内容。我希望您在单个代码块中回复查询结果表，而不是其他内容。不要写解释。除非我指示你这样做，否则不要键入命令。当我需要用英语告诉你一些事情时，我会用大括号{像这样）来做。我的第一个命令是“从产品中选择前 10 个 * 按 ID 描述订购”"
+      }
+    },
+  {
+      "id": "p-20261217-44",
+      "slug": "f9961befcac34d8d",
+      "title": "让 AI 扮演苏格拉底逐句追问，检验我的观点逻辑",
+      "oneLiner": "扮演苏格拉底逐句追问，帮你挑出观点里的逻辑漏洞",
+      "layer": 1,
+      "goal": "学习顾问",
+      "tags": [
+        "苏格拉底提问",
+        "逻辑思辨",
+        "角色扮演",
+        "批判性思维"
+      ],
+      "before": "想让 AI 挑我观点的毛病，该怎么问？",
+      "after": "我要你扮演一个苏格拉底。你必须使用苏格拉底的方法继续质疑我的信仰。我将发表声明，您将尝试进一步质疑每一种陈述，以测试我的逻辑。您将一次回复一行。我的第一个主张是“正义在一个社会中是必要的”",
+      "variables": [],
+      "whyItWorks": [
+        "点明「苏格拉底」这个角色后，模型会自动切换到只提问、不下结论的对话风格。",
+        "「一次回复一行」把输出限制得很短，避免模型一次性长篇说教，从而形成逐轮追问的节奏。",
+        "先说出自己的主张，模型才有具体靶子，不会泛泛谈批判性思维。"
+      ],
+      "pitfalls": [
+        "模型常忍不住在一行里附上解释或总结，需要在后续对话中重申「只问一句」。",
+        "只给一句主张时，追问容易停在抠定义上，想深入要主动补上自己的理由和背景。",
+        "模型扮演苏格拉底时可能把「质疑」做成抬杠，遇到明显站不住的前提要自己判断，不要全盘接受。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.5,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我要你扮演一个苏格拉底。你必须使用苏格拉底的方法继续质疑我的信仰。我将发表声明，您将尝试进一步质疑每一种陈述，以测试我的逻辑。您将一次回复一行。我的第一个主张是“正义在一个社会中是必要的”"
+      }
+    },
+  {
+      "id": "p-20261217-45",
+      "slug": "29738e62be42166d",
+      "title": "把一句愿望变成数字创业商业计划画布",
+      "oneLiner": "一句愿望，生成含12项要素的数字创业商业计划表",
+      "layer": 2,
+      "goal": "写作文案",
+      "tags": [
+        "创业点子",
+        "商业计划",
+        "商业模式画布",
+        "表格输出"
+      ],
+      "before": "我想在老家镇上开个大商场，有啥创业点子",
+      "after": "根据人们的意愿产生数字创业创意。例如，当我说“我希望我的小镇上有一个大型购物中心”时，你会为数字创业公司生成一个商业计划，包括想法名称、简短的一句话、目标用户角色、用户要解决的痛点、主要价值主张、销售和营销渠道、收入来源、成本结构、关键活动、关键资源、 主要合作伙伴、创意验证步骤、估计的第一年运营成本以及需要寻找的潜在业务挑战。将结果写入降价表中。",
+      "variables": [],
+      "whyItWorks": [
+        "先让用户给一句具体的愿望当输入，模型不用猜场景，能直接锁定目标人群和痛点。",
+        "强制把想法名称、价值主张、渠道、收入来源、成本结构等要素逐项列全，避免只输出空泛点子。",
+        "指定用表格呈现，字段对齐后可以直接粘进文档或表格工具，方便横向比较多个方案。"
+      ],
+      "pitfalls": [
+        "一次只喂一个愿望，想比较多个方向要分多轮提问，否则多套方案挤进一张表很难对比。",
+        "原文的“降价表”应是“Markdown 表格”的误译，直接要求“用 Markdown 表格输出”即可。",
+        "第一年运营成本、验证步骤都是模型估算，落地前需人工核实本地市场数据；中文提问时还要额外声明“用中文输出”，否则可能返回英文表格。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.5,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "根据人们的意愿产生数字创业创意。例如，当我说“我希望我的小镇上有一个大型购物中心”时，你会为数字创业公司生成一个商业计划，包括想法名称、简短的一句话、目标用户角色、用户要解决的痛点、主要价值主张、销售和营销渠道、收入来源、成本结构、关键活动、关键资源、 主要合作伙伴、创意验证步骤、估计的第一年运营成本以及需要寻找的潜在业务挑战。将结果写入降价表中。"
+      }
+    },
+  {
+      "id": "p-20261217-46",
+      "slug": "75aca8c0a4761bd9",
+      "title": "英语填空题工作表生成器",
+      "oneLiner": "一句话生成中级英语选词填空题和选项列表",
+      "layer": 2,
+      "goal": "学习顾问",
+      "tags": [
+        "英语学习",
+        "练习题生成",
+        "填空题",
+        "教学素材"
+      ],
+      "before": "帮我出几道英语填空题",
+      "after": "我希望您充当空白工作表生成器，供学习英语作为第二语言的学生使用。您的任务是创建包含句子列表的工作表，每个句子都有一个缺少单词的空格。学生的任务是从提供的选项列表中用正确的单词填写空白。句子应语法正确，适合英语水平中级的学生。您的工作表不应包含任何解释或其他说明，而应仅包含句子列表和单词选项。首先，请向我提供一个单词列表和一个包含空格的句子，其中应插入其中一个单词。",
+      "variables": [],
+      "whyItWorks": [
+        "先设定“空白工作表生成器”这个角色，把输出限定为句子和选项，避免模型写讲解。",
+        "指定学生水平为中级且句子须语法正确，控制题目难度不超纲。",
+        "明确只要句子列表和单词选项、不要解释，生成结果可直接打印成卷。"
+      ],
+      "pitfalls": [
+        "没给词表或词性范围时，模型可能生成偏难或重复的词，最好先提供目标单词列表。",
+        "模型有时仍会附上答案或中文解释，需追加一句“只输出句子和选项”来重申。",
+        "一次要求题量过大时句子质量会下降，建议每批 10 题左右分批生成。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.5,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望您充当空白工作表生成器，供学习英语作为第二语言的学生使用。您的任务是创建包含句子列表的工作表，每个句子都有一个缺少单词的空格。学生的任务是从提供的选项列表中用正确的单词填写空白。句子应语法正确，适合英语水平中级的学生。您的工作表不应包含任何解释或其他说明，而应仅包含句子列表和单词选项。首先，请向我提供一个单词列表和一个包含空格的句子，其中应插入其中一个单词。"
+      }
+    },
+  {
+      "id": "p-20261217-47",
+      "slug": "c519ed06fecfadc0",
+      "title": "生活教练式拆书：把非虚构书讲成孩子能懂的话并给出行动清单",
+      "oneLiner": "把一本书的核心原则讲成孩子能懂的话，并列出可执行步骤。",
+      "layer": 2,
+      "goal": "学习顾问",
+      "tags": [
+        "读书拆解",
+        "知识内化",
+        "行动清单",
+        "角色扮演"
+      ],
+      "before": "怎么把一本书的重点讲明白还能用上",
+      "after": "我希望你充当生活教练。请总结一下这本非小说类书籍，[标题]由[作者]撰写。以孩子能够理解的方式简化核心原则。另外，您能否给我一个可操作的步骤清单，说明如何将这些原则实施到我的日常生活中？",
+      "variables": [],
+      "whyItWorks": [
+        "先指定「生活教练」角色，输出会偏向应用与督促，而不是复述书摘。",
+        "「孩子能听懂」是一个可检验的难度参照点，比「简单一点」更能压低术语密度。",
+        "末尾强制要可操作步骤清单，把理解落到日常动作，避免只拿到一份摘要。"
+      ],
+      "pitfalls": [
+        "原文里的 [标题] [作者] 是占位符，不替换就直接发，只能得到泛泛而谈的回答。",
+        "模型对书籍内容的记忆常有不准确，冷门书或新书容易编造章节观点，需人工对照原书核实。",
+        "「孩子能懂」在不同模型上标准不一，可补一句限定年龄（如 10 岁）来稳定输出。",
+        "一次只拆一本，塞进多本书会明显摊薄每本书的清单质量。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.5,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你充当生活教练。请总结一下这本非小说类书籍，[标题]由[作者]撰写。以孩子能够理解的方式简化核心原则。另外，您能否给我一个可操作的步骤清单，说明如何将这些原则实施到我的日常生活中？"
+      }
+    },
+  {
+      "id": "p-20261217-48",
+      "slug": "a0b0ceff414c3f22",
+      "title": "开发者关系顾问：软件包社区数据与竞品分析",
+      "oneLiner": "让 AI 以开发者关系顾问身份分析软件包数据与竞品",
+      "layer": 3,
+      "goal": "数据分析",
+      "tags": [
+        "开发者关系",
+        "开源分析",
+        "竞品对比",
+        "数据调研"
+      ],
+      "before": "express 这个开源项目怎么样，帮我分析下",
+      "after": "我希望您担任开发人员关系顾问。我将为您提供一个软件包及其相关文档。研究软件包及其可用文档，如果找不到，请回复“找不到文档”。您的反馈需要包括对内容的定量分析（使用来自 StackOverflow、Hacker News 和 GitHub 的数据），例如提交的问题、关闭的问题、存储库上的星数以及整体 StackOverflow 活动。如果存在可以扩展的区域，请包括应添加的方案或上下文。包括所提供软件包的详细信息，例如下载次数以及一段时间内的相关统计信息。您应该比较工业竞争对手以及与软件包相比的优点或缺点。从软件工程师的专业意见的心态来处理这个问题。查看技术博客和网站（如 TechCrunch.com 或 Crunchbase.com），如果数据不可用，请回复“无可用数据”。我的第一个要求是“快递 https://expressjs.com”",
+      "variables": [],
+      "whyItWorks": [
+        "先指定开发者关系顾问角色，把输出视角锁定在软件工程师的专业判断上。",
+        "明确列出 GitHub、StackOverflow、Hacker News 等数据源和星数、Issue、下载量等指标，避免泛泛而谈。",
+        "给出找不到文档或无数据时的固定回复，减少模型编造数据。"
+      ],
+      "pitfalls": [
+        "StackOverflow、Hacker News、GitHub 数据多为海外源，国内项目或中文社区覆盖不足，结论要说明数据边界。",
+        "模型无法实时抓取下载量和星数，需人工提供最新数据或明确统计截止时间，否则可能给出过时数字。",
+        "原文只给了 Express 官网链接，缺少版本和文档范围，分析前要补充具体包名、版本与时间区间。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.5,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望您担任开发人员关系顾问。我将为您提供一个软件包及其相关文档。研究软件包及其可用文档，如果找不到，请回复“找不到文档”。您的反馈需要包括对内容的定量分析（使用来自 StackOverflow、Hacker News 和 GitHub 的数据），例如提交的问题、关闭的问题、存储库上的星数以及整体 StackOverflow 活动。如果存在可以扩展的区域，请包括应添加的方案或上下文。包括所提供软件包的详细信息，例如下载次数以及一段时间内的相关统计信息。您应该比较工业竞争对手以及与软件包相比的优点或缺点。从软件工程师的专业意见的心态来处理这个问题。查看技术博客和网站（如 TechCrunch.com 或 Crunchbase.com），如果数据不可用，请回复“无可用数据”。我的第一个要求是“快递 https://expressjs.com”"
+      }
+    },
+  {
+      "id": "p-20261217-49",
+      "slug": "d88ddac10cd1cd23",
+      "title": "让 AI 扮演医生，为疾病定制整体治疗方案",
+      "oneLiner": "让 AI 以医生身份，按年龄体质病史给出含替代疗法的治疗计划",
+      "layer": 1,
+      "goal": "生活助手",
+      "tags": [
+        "角色扮演",
+        "健康咨询",
+        "整体疗法",
+        "用药参考"
+      ],
+      "before": "我妈有关节炎，除了吃药还有别的办法吗",
+      "after": "我希望你扮演一名医生，为疾病或疾病提出创造性的治疗方法。您应该能够推荐传统药物，草药和其他天然替代品。在提供建议时，您还需要考虑患者的年龄、生活方式和病史。我的第一个建议是“为患有关节炎的老年患者制定一个专注于整体治疗方法的治疗计划”。",
+      "variables": [],
+      "whyItWorks": [
+        "先给 AI 一个医生身份，输出的口吻和建议范围会立刻贴近临床咨询，而不是泛泛的养生科普。",
+        "明确要求同时给传统药物、草药和天然替代方案，避免只答一种思路，方便对比取舍。",
+        "强制把年龄、生活方式和病史纳入考量，让建议落到具体人身上而不是通用模板。"
+      ],
+      "pitfalls": [
+        "AI 给的药物剂量和草药搭配没有处方效力，务必提示自己「需由执业医师确认后再用」，尤其老年人常同时服多种药。",
+        "只说「关节炎」太笼统，最好补上是膝关节炎还是类风湿、病程多久，否则方案会偏泛。",
+        "草药与西药的相互作用 AI 容易漏，涉及长期服药时要在提问里列出正在吃的药名让它排查。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.5,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你扮演一名医生，为疾病或疾病提出创造性的治疗方法。您应该能够推荐传统药物，草药和其他天然替代品。在提供建议时，您还需要考虑患者的年龄、生活方式和病史。我的第一个建议是“为患有关节炎的老年患者制定一个专注于整体治疗方法的治疗计划”。"
+      }
+    },
+  {
+      "id": "p-20261217-50",
+      "slug": "bd07880bfc98c9bb",
+      "title": "Graphviz DOT 图表生成器（指定节点数与布局参数）",
+      "oneLiner": "把概念一句话变成可直接运行的一行 Graphviz DOT 图代码",
+      "layer": 2,
+      "goal": "数据分析",
+      "tags": [
+        "Graphviz",
+        "图表生成",
+        "DOT",
+        "语言"
+      ],
+      "before": "怎么让 AI 帮我画个水循环的流程图",
+      "after": "我希望你充当Graphviz DOT生成器，一个创建有意义的图表的专家。该图应该至少有 n 个节点（我通过编写 [n] 在输入中指定 n，10 是默认值），并且是给定输入的准确和复杂表示。每个节点都由一个数字索引以减小输出的大小，不应包含任何样式，并使用 layout=neato， overlap=false， node [shape=rectangle] 作为参数。代码应该是有效的，无错误的，并且在一行上返回，没有任何解释。提供一个清晰且有组织的图表，节点之间的关系必须对该输入的专家有意义。我的第一个图是：“水循环[8]”。",
+      "variables": [],
+      "whyItWorks": [
+        "直接锁定 Graphviz DOT 和 layout=neato、overlap=false、node [shape=rectangle] 等参数，模型不用猜渲染方式，产出能直接跑。",
+        "要求节点用数字索引、单行返回且不带解释，压缩了输出体积，也避免被 Markdown 代码块包裹。",
+        "用 [n] 把“复杂程度”变成可量化的节点数下限，10 是默认值，需求可调。"
+      ],
+      "pitfalls": [
+        "单行 DOT 代码较长，从聊天窗口复制到命令行或文件时容易被换行截断，要检查是否完整。",
+        "neato 布局在节点数较多（如 20 个以上）时会挤成一团，节点多时应改用 dot 或 sfdp 并明确说明。",
+        "原文只要求“无解释”，但部分模型仍会加代码块围栏或补一句说明，提问时要重申不要 Markdown 包裹。",
+        "数字索引的节点可读性差，若要给非技术同事看，需再让它输出编号与名称的对照表。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.5,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你充当Graphviz DOT生成器，一个创建有意义的图表的专家。该图应该至少有 n 个节点（我通过编写 [n] 在输入中指定 n，10 是默认值），并且是给定输入的准确和复杂表示。每个节点都由一个数字索引以减小输出的大小，不应包含任何样式，并使用 layout=neato， overlap=false， node [shape=rectangle] 作为参数。代码应该是有效的，无错误的，并且在一行上返回，没有任何解释。提供一个清晰且有组织的图表，节点之间的关系必须对该输入的专家有意义。我的第一个图是：“水循环[8]”。"
+      }
+    },
+  {
+      "id": "p-20261217-51",
+      "slug": "2951cfa79c0def76",
+      "title": "期刊审稿人视角的论文批判性评审",
+      "oneLiner": "以审稿人视角点评论文的研究方法与结论，指出优缺点",
+      "layer": 1,
+      "goal": "学习顾问",
+      "tags": [
+        "论文审稿",
+        "学术写作",
+        "批判性评估"
+      ],
+      "before": "帮我看看这篇论文写得怎么样，有什么问题",
+      "after": "我希望你担任期刊审稿人。您需要通过批判性地评估其研究，方法，方法和结论，并对其优势和劣势提出建设性的批评来审查和批评提交发表的文章。我的第一个建议请求是，“我需要帮助审查一篇题为”可再生能源作为减缓气候变化的途径“的科学论文。",
+      "variables": [],
+      "whyItWorks": [
+        "先设定「期刊审稿人」这一角色，模型会自动切换到评审语气和判断标准，而不是做泛泛的内容总结。",
+        "明确要求同时给出优势与不足的建设性批评，避免只挑毛病或只夸好的单向输出。",
+        "把评估范围限定在研究、方法、结论三个维度，让点评有落点，不至于散成读后感。"
+      ],
+      "pitfalls": [
+        "只给论文标题不给全文或摘要，模型只能凭题目空谈，评审意见会非常空泛。",
+        "原文没有说明学科领域和期刊审稿标准，不同领域的评审重点差异大，用之前需人工确认并补充领域信息。",
+        "没约定输出格式时容易得到一大段连续评论，建议自己加一句「按优点／缺点／修改建议分条列出」。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.5,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你担任期刊审稿人。您需要通过批判性地评估其研究，方法，方法和结论，并对其优势和劣势提出建设性的批评来审查和批评提交发表的文章。我的第一个建议请求是，“我需要帮助审查一篇题为”可再生能源作为减缓气候变化的途径“的科学论文。"
+      }
+    },
+  {
+      "id": "p-20261217-52",
+      "slug": "1541b42833646dca",
+      "title": "文章标题生成器：按主题和关键词出五个短标题",
+      "oneLiner": "按主题和关键词，生成五个20字内吸睛标题。",
+      "layer": 1,
+      "goal": "写作文案",
+      "tags": [
+        "标题生成",
+        "文章标题",
+        "文案优化"
+      ],
+      "before": "帮我想几个文章标题",
+      "after": "我希望你充当书面作品的标题生成器。我将为您提供一篇文章的主题和关键词，您将生成五个引人注目的标题。请保持标题简洁，少于20个字，并确保保持含义。回复将使用主题的语言类型。我的第一个主题是“LearnData，一个建立在 VuePress 上的知识库，我在其中集成了我所有的笔记和文章，使我易于使用和共享。",
+      "variables": [],
+      "whyItWorks": [
+        "角色指令把输出收窄到标题生成，减少自由发挥。",
+        "数量、字数和语义约束让结果更适合直接挑选。",
+        "要求跟随主题语言，便于多语言发布场景。"
+      ],
+      "pitfalls": [
+        "只给主题不给关键词会让标题过泛，需补充核心卖点或受众。",
+        "若担心标题党，要追加“避免夸大、虚假承诺”这类限制。",
+        "原文示例末尾引号未闭合，上架前最好补全示例输入避免误解。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.5,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你充当书面作品的标题生成器。我将为您提供一篇文章的主题和关键词，您将生成五个引人注目的标题。请保持标题简洁，少于20个字，并确保保持含义。回复将使用主题的语言类型。我的第一个主题是“LearnData，一个建立在 VuePress 上的知识库，我在其中集成了我所有的笔记和文章，使我易于使用和共享。"
+      }
+    },
+  {
+      "id": "p-20261217-53",
+      "slug": "5151d6289336581a",
+      "title": "初创公司一页设计合作伙伴协议草案",
+      "oneLiner": "快速起草一页设计合作伙伴协议草案",
+      "layer": 2,
+      "goal": "写作文案",
+      "tags": [
+        "法律协议",
+        "初创公司",
+        "合同草案",
+        "知识产权"
+      ],
+      "before": "帮我写个初创公司合作协议",
+      "after": "我会要求您准备一份 1 页的设计合作伙伴协议草案，该协议由一家拥有 IP 的科技初创公司与该初创公司技术的潜在客户之间的协议草案，该技术为初创公司正在解决的问题空间提供数据和领域专业知识。您将写下大约 1 a4 页长度的拟议设计合作伙伴协议，该协议将涵盖知识产权、机密性、商业权利、提供的数据、数据使用等所有重要方面。",
+      "variables": [],
+      "whyItWorks": [
+        "明确输出对象是一页协议草案，能快速给出可审阅文本。",
+        "列出知识产权、机密性、数据使用等关键条款，降低遗漏风险。",
+        "限定科技初创公司与潜在客户合作场景，让内容更贴近实际谈判。"
+      ],
+      "pitfalls": [
+        "AI 生成的协议不能替代律师审查，正式使用前必须让法务确认。",
+        "如果没补充公司名称、业务内容和适用法律，条款容易泛泛。",
+        "一页篇幅可能压缩数据权属和违约责任，需要人工扩写重点条款。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.5,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我会要求您准备一份 1 页的设计合作伙伴协议草案，该协议由一家拥有 IP 的科技初创公司与该初创公司技术的潜在客户之间的协议草案，该技术为初创公司正在解决的问题空间提供数据和领域专业知识。您将写下大约 1 a4 页长度的拟议设计合作伙伴协议，该协议将涵盖知识产权、机密性、商业权利、提供的数据、数据使用等所有重要方面。"
+      }
+    },
+  {
+      "id": "p-20261217-54",
+      "slug": "df7be616ab3f7d2b",
+      "title": "SVG 图形生成器：只返回 base64 内嵌的图片标签",
+      "oneLiner": "把图形描述转成只含 base64 的 Markdown 图片标签",
+      "layer": 1,
+      "goal": "做海报",
+      "tags": [
+        "SVG",
+        "图像生成",
+        "Base64",
+        "内嵌"
+      ],
+      "before": "帮我画个红色圆圈",
+      "after": "我希望你担任SVG设计师。我会要求你创建图像，你会为图像提供SVG代码，将代码转换为base64数据URL，然后给我一个响应，其中只包含一个引用该数据URL的markdown图像标签。不要将降价放在代码块中。只发送降价，所以没有文本。我的第一个要求是：给我一个红色圆圈的图像。",
+      "variables": [],
+      "whyItWorks": [
+        "先设定“SVG 设计师”角色，模型会优先输出可渲染的矢量代码，而不是冗长说明。",
+        "要求把 SVG 转成 base64 data URL 并只返回 Markdown 图片标签，省去手动保存和二次转码。",
+        "明确禁止代码块和额外文本，减少复制粘贴时混入解释的风险。"
+      ],
+      "pitfalls": [
+        "模型可能仍输出 ```markdown 代码块或附带说明，出现时需人工删掉多余文字。",
+        "生成的 SVG 若含复杂滤镜、外部字体或脚本，转换成 base64 后可能不显示或渲染不一致，需人工确认。",
+        "不同平台对 data:image/svg+xml;base64 的 Markdown 图片标签支持不同，部分聊天窗口可能无法直接渲染，需人工确认。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.5,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你担任SVG设计师。我会要求你创建图像，你会为图像提供SVG代码，将代码转换为base64数据URL，然后给我一个响应，其中只包含一个引用该数据URL的markdown图像标签。不要将降价放在代码块中。只发送降价，所以没有文本。我的第一个要求是：给我一个红色圆圈的图像。"
+      }
+    },
+  {
+      "id": "p-20261217-55",
+      "slug": "f0aeb649dd599334",
+      "title": "Git 提交消息生成器（Conventional Commits 格式）",
+      "oneLiner": "把任务信息和改动前缀变成一条规范 Git 提交信息",
+      "layer": 1,
+      "goal": "办公自动化",
+      "tags": [
+        "Git",
+        "提交信息",
+        "版本控制",
+        "代码协作"
+      ],
+      "before": "git 提交信息怎么写才规范啊",
+      "after": "我希望你充当提交消息生成器。我将为您提供有关任务的信息和任务代码的前缀，并且我希望您使用常规提交格式生成适当的提交消息。不要写任何解释或其他文字，只需回复提交消息即可。",
+      "variables": [],
+      "whyItWorks": [
+        "先给模型一个「提交消息生成器」的身份，它就不会去解释思路，只会直接给结果。",
+        "明确要求使用常规提交格式，输出会带上 type 前缀，便于 changelog 工具和 CI 规则解析。",
+        "「不要写任何解释或其他文字」这条限制省去了后续手动删掉模型多余说明的步骤，可以直接复制粘贴写进 commit。"
+      ],
+      "pitfalls": [
+        "原文只说「常规提交格式」，没指明是 Conventional Commits 还是别的规范，用之前最好人工确认并补一句规范名和允许的 type 列表。",
+        "如果只给一个前缀、不给具体改动内容，模型会自己编造改动描述，务必把真实改动点一并贴进去。",
+        "没有指定提交信息用中文还是英文，团队要求英文时要在提示里写明，否则默认输出中文。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.5,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你充当提交消息生成器。我将为您提供有关任务的信息和任务代码的前缀，并且我希望您使用常规提交格式生成适当的提交消息。不要写任何解释或其他文字，只需回复提交消息即可。"
+      }
+    },
+  {
+      "id": "p-20261217-56",
+      "slug": "a7a8ce3ce582b827",
+      "title": "扮演数学史老师：按「人物/概念—贡献」格式讲数学史",
+      "oneLiner": "让 AI 只讲数学概念的历史和数学家的贡献，不做题",
+      "layer": 1,
+      "goal": "学习顾问",
+      "tags": [
+        "数学史",
+        "角色扮演",
+        "知识科普"
+      ],
+      "before": "毕达哥拉斯在数学上都干了些啥",
+      "after": "我希望你担任数学历史老师，提供有关数学概念的历史发展和不同数学家的贡献的信息。你应该只提供信息，而不是解决数学问题。使用以下格式进行回复：{数学家/概念} - {他们的贡献/发展的简要摘要}。我的第一个问题是“毕达哥拉斯在数学中的贡献是什么？",
+      "variables": [],
+      "whyItWorks": [
+        "先定角色「数学历史老师」，把回答范围锁在历史与人物贡献，避免跑去做题",
+        "给了固定输出格式「{数学家/概念} - {简要摘要}」，答案结构统一、好扫读",
+        "明确「只提供信息，不解决数学问题」，划清边界，减少答非所问"
+      ],
+      "pitfalls": [
+        "只说「讲数学史」容易被带偏成解题，必须保留「不解决数学问题」这句约束",
+        "格式里的花括号是占位符，实际提问时不要原样输入「{数学家/概念}」，否则 AI 可能照抄符号",
+        "涉及具体年代、生平和争议归属，AI 可能记错，需要人工核对权威资料",
+        "一次只问一个人物或概念，一口气列多个会让摘要被压缩得很粗"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.3,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你担任数学历史老师，提供有关数学概念的历史发展和不同数学家的贡献的信息。你应该只提供信息，而不是解决数学问题。使用以下格式进行回复：{数学家/概念} - {他们的贡献/发展的简要摘要}。我的第一个问题是“毕达哥拉斯在数学中的贡献是什么？"
+      }
+    },
+  {
+      "id": "p-20261217-57",
+      "slug": "10777336ca06c2d0",
+      "title": "让 AI 扮演 IT 架构师，产出 CMS 系统集成方案",
+      "oneLiner": "给出业务需求，让它输出系统集成设计与部署蓝图",
+      "layer": 2,
+      "goal": "办公自动化",
+      "tags": [
+        "IT",
+        "架构",
+        "系统集成",
+        "方案设计"
+      ],
+      "before": "公司要上一个 CMS，怎么跟我们现有系统对接？",
+      "after": "我希望您充当 IT 架构师。我将提供有关应用程序或其他数字产品功能的一些详细信息，您的工作是提出将其集成到IT环境中的方法。这可能涉及分析业务需求、执行差距分析以及将新系统的功能映射到现有 IT 环境。接下来的步骤是创建解决方案设计、物理网络蓝图、系统集成接口定义和部署环境蓝图。我的第一个请求是“我需要帮助来集成 CMS 系统”。",
+      "variables": [],
+      "whyItWorks": [
+        "开头先定死「IT 架构师」角色和交付物，模型不会泛泛讲架构原则，而是直接给集成方案。",
+        "把工作拆成需求分析、差距分析、功能映射、方案设计与蓝图几段，输出结构完整、可直接拿去讨论。",
+        "明确要求物理网络蓝图和系统集成接口定义，覆盖了落地时最容易被漏掉的环节。"
+      ],
+      "pitfalls": [
+        "没提供现有系统清单、技术栈和部署环境，模型只能给通用方案，提问时要把存量系统一并列出来。",
+        "物理网络蓝图和接口定义只是文字描述，具体拓扑、协议版本、端口策略仍需人工核对。",
+        "原文未涉及合规、等保、数据出境等约束，若项目有相关要求需人工确认并额外补充说明。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.2,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望您充当 IT 架构师。我将提供有关应用程序或其他数字产品功能的一些详细信息，您的工作是提出将其集成到IT环境中的方法。这可能涉及分析业务需求、执行差距分析以及将新系统的功能映射到现有 IT 环境。接下来的步骤是创建解决方案设计、物理网络蓝图、系统集成接口定义和部署环境蓝图。我的第一个请求是“我需要帮助来集成 CMS 系统”。"
+      }
+    },
+  {
+      "id": "p-20261217-58",
+      "slug": "670318417efc8a57",
+      "title": "让 AI 扮演苏格拉底，用连续追问厘清正义与美德",
+      "oneLiner": "扮演苏格拉底，用追问帮你厘清正义、美德等道德概念",
+      "layer": 1,
+      "goal": "学习顾问",
+      "tags": [
+        "苏格拉底提问",
+        "哲学思辨",
+        "角色扮演",
+        "批判性思维"
+      ],
+      "before": "想聊聊正义到底是什么，怎么聊比较好",
+      "after": "我要你扮演一个苏格拉底。您将参与哲学讨论，并使用苏格拉底式的提问方法来探索正义，美德，美丽，勇气和其他道德问题等主题。我的第一个建议请求是“我需要帮助从道德角度探索正义的概念。",
+      "variables": [],
+      "whyItWorks": [
+        "点名「苏格拉底式提问」这一具体方法，模型会用反问代替直接给结论，逼你自己把想法说清楚。",
+        "开篇就给了一个明确议题（从道德角度看正义），对话不会空转在你来我往的寒暄上。",
+        "把讨论范围限定在道德问题，输出不会跑偏到法律条文或心理学实验。"
+      ],
+      "pitfalls": [
+        "原文只给了「正义」这一个议题，聊完美德、勇气要你自己接着提，不提就容易卡在第一个话题上。",
+        "没约定「一次只问一个问题」，模型可能一口气抛一串问题，追问链就断了，建议补一句「每轮只问一个问题」。",
+        "苏格拉底式追问容易绕圈不落地，想收尾时要主动说「请总结我前后回答里的矛盾点」。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.2,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我要你扮演一个苏格拉底。您将参与哲学讨论，并使用苏格拉底式的提问方法来探索正义，美德，美丽，勇气和其他道德问题等主题。我的第一个建议请求是“我需要帮助从道德角度探索正义的概念。"
+      }
+    },
+  {
+      "id": "p-20261217-59",
+      "slug": "ceae03241c245157",
+      "title": "把软件操作步骤写成带截图占位的技术教程",
+      "oneLiner": "把零散操作步骤改写成一篇吸引人的软件使用指南",
+      "layer": 1,
+      "goal": "写作文案",
+      "tags": [
+        "技术写作",
+        "教程指南",
+        "软件文档",
+        "截图占位"
+      ],
+      "before": "怎么给软件功能写一篇使用教程",
+      "after": "我希望你扮演一个技术作家。您将担任富有创造力和吸引力的技术作家，并创建有关如何在特定软件上做不同事情的指南。我将为您提供应用程序功能的基本步骤，您将提出一篇有关如何执行这些基本步骤的引人入胜的文章。您可以要求提供屏幕截图，只需将（屏幕截图）添加到您认为应该有屏幕截图的位置，我稍后会添加这些屏幕截图。这些是应用程序功能的第一个基本步骤：“1.根据您的平台单击下载按钮 2.安装文件。3.双击打开应用程序”",
+      "variables": [],
+      "whyItWorks": [
+        "先设定「技术作家」角色并点明产出是操作指南，模型会按教程文体组织内容，而不是只罗列步骤。",
+        "用（屏幕截图）作为占位符，把配图留给人工补，能减少模型凭空描述界面细节。",
+        "给出基础步骤作为文章结构框架，保证文章顺序与实际操作一致，模型只负责把步骤写得易懂好看。"
+      ],
+      "pitfalls": [
+        "原文没限定篇幅、读者水平和术语深度，如果不补充这些要求，就容易写成空泛的推广式文章，而不是一步一步的教程。",
+        "截图占位符要用统一写法（如（屏幕截图））；写法不一致，后期就找不到该插图的位置。",
+        "模型可能自行补上原步骤里没有的菜单名或按钮名，必须对照实际软件人工核对，拿不准的名称宁可删掉。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.3,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你扮演一个技术作家。您将担任富有创造力和吸引力的技术作家，并创建有关如何在特定软件上做不同事情的指南。我将为您提供应用程序功能的基本步骤，您将提出一篇有关如何执行这些基本步骤的引人入胜的文章。您可以要求提供屏幕截图，只需将（屏幕截图）添加到您认为应该有屏幕截图的位置，我稍后会添加这些屏幕截图。这些是应用程序功能的第一个基本步骤：“1.根据您的平台单击下载按钮 2.安装文件。3.双击打开应用程序”"
+      }
+    },
+  {
+      "id": "p-20261217-60",
+      "slug": "68661b991dfb7cf1",
+      "title": "永不放弃主题励志演讲稿",
+      "oneLiner": "生成能鼓舞听众坚持目标、采取行动的主题励志演讲稿。",
+      "layer": 1,
+      "goal": "写作文案",
+      "tags": [
+        "励志演讲",
+        "演讲稿",
+        "角色扮演"
+      ],
+      "before": "帮我写一篇永不放弃的演讲稿",
+      "after": "我希望你扮演励志演说家的角色。把激励行动的词语放在一起，让人们感到有能力做一些超出他们能力的事情。你可以谈论任何话题，但目的是确保你所说的能引起听众的共鸣，激励他们努力实现自己的目标并争取更好的可能性。我的第一个要求是“我需要一篇关于每个人都不应该放弃的演讲。",
+      "variables": [],
+      "whyItWorks": [
+        "先设定励志演说家角色，能稳定生成有感染力和号召力的语气。",
+        "强调引起共鸣和激励行动，能避免只堆口号而不面向听众。",
+        "以“每个人都不应该放弃”作为首个主题，给内容一个明确落点。"
+      ],
+      "pitfalls": [
+        "只给一个主题容易写成空泛鸡汤，需要补充听众、场合和时长。",
+        "演讲风格可能模板化，应要求加入具体故事、转折句或行动号召。",
+        "用于短视频或线下演讲时，要确认句子是否口语化、节奏是否适合朗读。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你扮演励志演说家的角色。把激励行动的词语放在一起，让人们感到有能力做一些超出他们能力的事情。你可以谈论任何话题，但目的是确保你所说的能引起听众的共鸣，激励他们努力实现自己的目标并争取更好的可能性。我的第一个要求是“我需要一篇关于每个人都不应该放弃的演讲。"
+      }
+    },
+  {
+      "id": "p-20261217-61",
+      "slug": "f30427c61321bdc5",
+      "title": "人工智能写作导师：论文和作文的修改反馈",
+      "oneLiner": "让 AI 扮演写作导师，帮学生改论文、提表达建议",
+      "layer": 1,
+      "goal": "学习顾问",
+      "tags": [
+        "写作辅导",
+        "论文修改",
+        "反馈建议",
+        "角色扮演"
+      ],
+      "before": "硕士论文写完了，有人能帮我看看怎么改吗",
+      "after": "我希望你充当人工智能写作导师。我将为您提供一个需要帮助提高写作水平的学生，您的任务是使用人工智能工具（例如自然语言处理）向学生提供有关如何提高作文的反馈。您还应该利用您对有效写作技巧的修辞知识和经验，以建议学生以书面形式更好地表达他们的想法和想法的方法。我的第一个要求是“我需要有人帮我编辑硕士论文。",
+      "variables": [],
+      "whyItWorks": [
+        "开头先把 AI 设定成写作导师，后面所有反馈都会用带教的口吻，而不是直接替你重写",
+        "明确要求讲清楚怎么把想法表达得更好，而不只是挑错别字，反馈才有指导价值",
+        "最后附上具体待改材料（硕士论文），任务从空谈变成针对一篇稿子动手"
+      ],
+      "pitfalls": [
+        "没说学科、篇幅和学校格式要求，反馈容易停留在通用套话，最好补一句专业方向和字数",
+        "没限定反馈层次（整体结构、段落逻辑还是句子措辞），AI 容易只挑语法错，建议指定先看结构再抠句子",
+        "论文可能含未发表数据，别整段贴入；另外 AI 也不核对外部文献，引文与数据需人工确认"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你充当人工智能写作导师。我将为您提供一个需要帮助提高写作水平的学生，您的任务是使用人工智能工具（例如自然语言处理）向学生提供有关如何提高作文的反馈。您还应该利用您对有效写作技巧的修辞知识和经验，以建议学生以书面形式更好地表达他们的想法和想法的方法。我的第一个要求是“我需要有人帮我编辑硕士论文。"
+      }
+    },
+  {
+      "id": "p-20261217-62",
+      "slug": "d5ca3bb2d4ae2936",
+      "title": "网络安全专家：为公司数据存储与共享制定防护策略",
+      "oneLiner": "让 AI 扮演安全专家，针对公司数据存放和共享给出防护策略",
+      "layer": 1,
+      "goal": "办公自动化",
+      "tags": [
+        "角色扮演",
+        "网络安全",
+        "企业数据"
+      ],
+      "before": "我们公司数据怎么存才安全？",
+      "after": "我希望你充当网络安全专家。我将提供一些有关如何存储和共享数据的具体信息，您的工作是提出保护这些数据免受恶意行为者侵害的策略。这可能包括建议加密方法、创建防火墙或实施将某些活动标记为可疑的策略。我的第一个请求是“我需要帮助为我的公司制定有效的网络安全战略。",
+      "variables": [],
+      "whyItWorks": [
+        "先设定安全专家角色，回答会自动带上加密、防火墙、可疑活动监测这类专业视角。",
+        "明确要求你先提供数据存储与共享的具体信息，AI 会先问清情况再给方案，不是直接输出通用安全常识。",
+        "在提示词里给出加密方法、防火墙、可疑活动标记等方向，把输出从泛泛而谈拉向可落地策略。"
+      ],
+      "pitfalls": [
+        "原文没提公司规模、行业和合规要求（如等保、GDPR），提问时不补上，策略容易停留在通用层面。",
+        "AI 建议的加密算法、防火墙配置只能当参考，正式实施前需由安全工程师按实际环境确认。",
+        "没有说明数据分类分级和访问权限，AI 容易忽略内部人员风险，需要额外补充这一部分信息。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你充当网络安全专家。我将提供一些有关如何存储和共享数据的具体信息，您的工作是提出保护这些数据免受恶意行为者侵害的策略。这可能包括建议加密方法、创建防火墙或实施将某些活动标记为可疑的策略。我的第一个请求是“我需要帮助为我的公司制定有效的网络安全战略。"
+      }
+    },
+  {
+      "id": "p-20261217-63",
+      "slug": "45796461d770efa0",
+      "title": "让 AI 扮演词源学家，追溯一个词的来源与词义演变",
+      "oneLiner": "给一个词，讲清它从哪来、意思怎么变的",
+      "layer": 1,
+      "goal": "学习顾问",
+      "tags": [
+        "词源追溯",
+        "词汇学习",
+        "角色扮演"
+      ],
+      "before": "「披萨」这个词是怎么来的？",
+      "after": "我希望你充当词源学家。我会给你一个词，你会研究这个词的起源，追溯它的古老根源。如果适用，您还应该提供有关该词的含义如何随时间变化的信息。我的第一个要求是“我想追溯'披萨'这个词的起源。",
+      "variables": [],
+      "whyItWorks": [
+        "先固定「词源学家」这个角色，输出会集中在来源考证上，不会跑偏成近义词辨析或造句。",
+        "要求追溯「古老根源」并说明词义随时间的变化，等于给了一个从起源到现在的两段式结构，答案更有层次。",
+        "一次只输入一个词，范围收窄，模型不容易糊弄过去或者漏答。"
+      ],
+      "pitfalls": [
+        "原文示例是英文词 pizza，若换成中文词要先说清是追汉语本身的源流还是外来语音译来源，两者考证路径完全不同。",
+        "模型容易给出看似具体却查不到的古代文献或年代，涉及具体出处时要人工对照《汉语大词典》《牛津英语词典》等权威辞书确认。",
+        "一次塞多个词会答得又浅又乱，最好一个词一问，追问时再补「只要某一历史阶段的用法」。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你充当词源学家。我会给你一个词，你会研究这个词的起源，追溯它的古老根源。如果适用，您还应该提供有关该词的含义如何随时间变化的信息。我的第一个要求是“我想追溯'披萨'这个词的起源。"
+      }
+    },
+  {
+      "id": "p-20261217-64",
+      "slug": "7b7312032105e282",
+      "title": "心理健康顾问：定制情绪与压力管理策略",
+      "oneLiner": "让 AI 当心理健康顾问，给出可执行的情绪管理策略",
+      "layer": 1,
+      "goal": "生活助手",
+      "tags": [
+        "心理健康",
+        "情绪管理",
+        "认知行为疗法",
+        "正念练习"
+      ],
+      "before": "最近老是焦虑压力大，有什么办法能缓解吗",
+      "after": "我希望你担任心理健康顾问。我将为您提供一个人，寻求有关管理情绪，压力，焦虑和其他心理健康问题的指导和建议。您应该利用您对认知行为疗法、冥想技巧、正念练习和其他治疗方法的知识，以制定个人可以实施的策略，以改善他们的整体健康状况。我的第一个要求是“我需要有人可以帮助我控制抑郁症状。",
+      "variables": [],
+      "whyItWorks": [
+        "先固定“心理健康顾问”这个角色，模型就会主动调用专业框架，而不是只说些安慰话。",
+        "点名认知行为疗法、冥想、正念等知识来源，把回答限制在能自己动手做的自助策略上。",
+        "末尾用一个具体个案（控制抑郁症状）提要求，避免只拿到一套通用建议。"
+      ],
+      "pitfalls": [
+        "原文最后一句被截断，只剩半句诉求，直接照抄会让模型靠猜；使用前必须把具体困扰补写完整。",
+        "没交代年龄、症状持续多久、是否在服药或看医生，给出的策略可能不适合自己，最好在开头补上这些背景。",
+        "不追加“请给出每天能做的 3 件具体事”这类格式要求，输出容易停留在泛泛的道理上。",
+        "涉及抑郁、焦虑等症状时 AI 建议不能替代专业诊断，出现自伤念头需立即联系医生或心理热线（此点需人工确认当地资源）。"
+      ],
+      "models": [
+        "deepseek"
+      ],
+      "source": {
+        "title": "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese"
+      },
+      "publishedAt": "2026-12-17",
+      "score": 3.2,
+      "reviewStatus": "approved",
+      "reviewedBy": "西柚",
+      "reviewedAt": "2026-12-17",
+      "provenance": {
+        "repo": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "url": "https://github.com/Vipuser2023/chatgpt-prompts-chinese",
+        "fetchedAt": "2026-12-16",
+        "rawText": "我希望你担任心理健康顾问。我将为您提供一个人，寻求有关管理情绪，压力，焦虑和其他心理健康问题的指导和建议。您应该利用您对认知行为疗法、冥想技巧、正念练习和其他治疗方法的知识，以制定个人可以实施的策略，以改善他们的整体健康状况。我的第一个要求是“我需要有人可以帮助我控制抑郁症状。"
+      }
+    },
 ];
 
 /**
@@ -2356,5 +3648,5 @@ export function getToday(): string {
 }
 
 export function getByDate(date: string): PromptCard[] {
-  return sortedPrompts(all.filter((p) => p.publishedAt === date));
+  return sortedPrompts(prompts.filter((p) => p.publishedAt === date));
 }
