@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Candidate } from "./review";
+import { isChinesePrompt } from "./language";
 
 const PREFILL_DIR = path.join(process.cwd(), "data", "prefill");
 const BASE_URL = (process.env.LLM_BASE_URL || "http://127.0.0.1:3425/v1").replace(/\/+$/, "");
@@ -54,7 +55,7 @@ const SYSTEM_PROMPT = `你是提示词站的编辑助手。给你一条从开源
 - 全部用简体中文。after 字段由程序直接用原文，你不用输出。
 - before 必须是「新手原话」级别：短、口语、信息不全，比如「Excel 公式怎么用 VLOOKUP」。不要把它写成完整的提示词。
 - pitfalls 要具体到能指导操作（比如「WPS 与 Excel 函数兼容性有差异，用 WPS 要说明」），不要写「注意质量」这种空话。
-- 原文是英文的，标题与说明翻成中文，但不要改变原意，不要添加原文没有的能力。
+- 输入保证是中文提示词（正文以中文为主，可能夹有英文术语、变量或代码片段），保留这些术语，不要改变原意，不要添加原文没有的能力。
 - 拿不准的事实不要编，宁可在 pitfalls 里写「需人工确认」。
 - layer：L0=一句话指令；L1=角色+清晰指令；L2=有结构的分步指令；L3=整合工作流/多步骤/约束；L4=完整方法论。`;
 
@@ -272,6 +273,9 @@ export async function prefillCandidate(
   cand: Candidate,
   scoreEntry?: { score: number; reason?: string },
 ): Promise<{ record: PrefillRecord; cached: boolean }> {
+  if (!isChinesePrompt(cand.rawText)) {
+    throw new Error("只处理中文提示词：这条候选正文不是以中文为主");
+  }
   const cached = readPrefill(cand.fingerprint);
   if (cached) return { record: cached, cached: true };
 

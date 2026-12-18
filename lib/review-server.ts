@@ -26,6 +26,7 @@ import type { Goal, Layer, ModelKey, PromptCard } from "./types";
 import { findCloseCards, findPairsAbove } from "./similarity";
 import { getPrompt, promptCardsForSimilarity, prompts } from "./prompts";
 import { buildVersionIndex, findSuspectedUpdates } from "./version";
+import { isChinesePrompt } from "./language";
 
 const SCORES_DIR = path.join(process.cwd(), "data", "scores");
 const REVIEW_LOCK_FILE = path.join(process.cwd(), "data", ".review.lock");
@@ -130,21 +131,7 @@ export function tokenOk(headers: Headers): boolean {
   return headers.get(REVIEW_HEADER) === expectedToken();
 }
 
-/** 候选正文是否含中文：决定卡片按「中文来源」还是「英文来源」分组、排序 */
-export function hasChineseText(text: string): boolean {
-  return /[\u4e00-\u9fff]/.test(text);
-}
-
 export interface QueueItem extends Candidate {
-  /** 正文是否含中文（中文来源排前，方便中文审核员先看懂） */
-  zh: boolean;
-  /**
-   * 中文源里已有同一提示词的中文版（据 slug 对应上）。
-   * 中文库 chatgpt-prompts-chinese 是 f/prompts.chat 的翻译版：同一提示词会以
-   * 「英文原版 + 中文译文」两条候选出现。审过中文版就不必再审英文那条，
-   * 审核页默认把它们折叠起来，只是标出来、不删数据。
-   */
-  zhVersionOf?: string;
   /** AI 预评（scripts/score.mjs 生成） */
   score?: number;
   layer?: number;
@@ -166,20 +153,6 @@ export interface QueueItem extends Candidate {
   note?: string;
 }
 
-/** 把标题/ slug 归一成可比较的键：小写、非字母数字转下划线、压掉重复与首尾下划线 */
-function slugKey(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/_+/g, "_")
-    .replace(/^_|_$/g, "");
-}
-
-/** 中文库的 slug 是「英文标题 slug + _zh」，去掉后缀就能和英文标题对上 */
-function zhSlugBase(c: Candidate): string {
-  return slugKey(c.slug.replace(/_zh$/, ""));
-}
-
 export interface QueueDay {
   date: string;
   label: string;
@@ -197,21 +170,9 @@ export function buildQueue(date?: string): QueueDay[] {
   const closeTargets = promptCardsForSimilarity();
   const versionIndex = buildVersionIndex(prompts);
 
-  // 先扫一遍所有候选：中文库是英文库的翻译版，同一条会以「英文原版 + 中文译文」出现。
-  // 把中文版的 slug 底名收进集合，后面英文条目能对上就标成「已有中文版」。
-  const zhBases = new Set<string>();
-  const rawByDate = new Map<string, Candidate[] | null>();
-  for (const d of dates) {
-    const raw = readCandidates(d);
-    rawByDate.set(d, raw);
-    for (const c of raw ?? []) {
-      if (hasChineseText(c.rawText)) zhBases.add(zhSlugBase(c));
-    }
-  }
-
   return dates.map((d) => {
-    const raw = rawByDate.get(d) ?? null;
-    const items: QueueItem[] = (raw ?? []).map((c) => {
+    const raw = readCandidates(d);
+    const items: QueueItem[] = (raw ?? []).filter((c) => isChinesePrompt(c.rawText)).map((c) => {
       const entry = reviewed.get(c.fingerprint);
       const sc = scores.get(c.fingerprint);
       const closeTo: NonNullable<QueueItem["closeTo"]> = closeTargets.length
@@ -225,16 +186,11 @@ export function buildQueue(date?: string): QueueDay[] {
         else closeTo.push({ id: s.id, title: s.title, similarity: s.similarity, reason: s.reason });
       }
       if (closeTo.length > 1) closeTo.sort((a, b) => b.similarity - a.similarity);
-      const zh = hasChineseText(c.rawText);
-      // 只标英文条目：中文条目的 slug 以 _zh 结尾，是「有翻译」的那一侧
-      const zhVersionOf = !zh && zhBases.has(slugKey(c.title)) ? "chatgpt-prompts-chinese" : undefined;
       return {
         ...c,
-        zh,
         adopted: adopted.has(c.fingerprint) || entry?.action === "approved",
         rejected: entry?.action === "rejected",
         note: entry?.action === "rejected" ? entry.reviewedBy : undefined,
-        ...(zhVersionOf ? { zhVersionOf } : {}),
         ...(sc
           ? {
               score: sc.score,
@@ -247,13 +203,8 @@ export function buildQueue(date?: string): QueueDay[] {
         ...(closeTo.length ? { closeTo } : {}),
       };
     });
-    // 排序：先按 AI 评分从高到低（没评分的垫底）；同分时中文来源优先，再保持源站顺序
-    items.sort((a, b) => {
-      const sa = a.score ?? -1;
-      const sb = b.score ?? -1;
-      if (sb !== sa) return sb - sa;
-      return Number(b.zh) - Number(a.zh);
-    });
+    // 排序：按 AI 评分从高到低（没评分的垫底），同分保持源站顺序
+    items.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
 
     // 同批候选里的撞脸提示：两两比对，只留 >= 0.55 且不是自己的最近几条。
     // 先筛掉过短正文，避免短模板互相刷高分。
@@ -488,7 +439,7 @@ interface CardSourceRange {
  * 字符串 / 模板字面量 / 注释里的括号不计，字符串按转义处理（模板里的 ${} 也整体视为字符串）。
  * 手写卡大量用模板字面量装提示词，所以不能用简单的 load 后 diff，必须精确到字符区间。
  */
-function scanCardRanges(src: string): CardSourceRange[] {
+export function scanCardRanges(src: string): CardSourceRange[] {
   const m = /const\s+all\s*:\s*PromptCard\[\]\s*=\s*\[/.exec(src);
   if (!m) throw new Error("lib/prompts.ts 里找不到 all 数组");
   const arrStart = m.index + m[0].length - 1;
@@ -711,6 +662,9 @@ function prepareFields(
   const oneLiner =
     typeof input.oneLiner === "string" && input.oneLiner.trim() ? input.oneLiner.trim() : cand.title;
   const after = typeof input.after === "string" && input.after.trim() ? input.after.trim() : cand.rawText;
+  if (!isChinesePrompt(after)) {
+    return { ok: false, error: "只收录中文提示词：正文需以中文为主（汉字占汉字与英文字母总数的一半以上）" };
+  }
   const tags = (Array.isArray(input.tags) ? input.tags : [])
     .filter((t): t is string => typeof t === "string")
     .map((t) => t.trim())

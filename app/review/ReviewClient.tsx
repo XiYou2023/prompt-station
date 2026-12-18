@@ -291,17 +291,8 @@ export default function ReviewClient({
   const [confirmNew, setConfirmNew] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState("");
-  /** 筛选：all=中英都列，zh=只看中文来源，en=只看英文来源；排序恒定中文在前 */
-  const [lang, setLang] = useState<"all" | "zh" | "en">("all");
   /** 只看 AI 评分 ≥ minScore 的（默认全部；用滑杆/快捷档切换） */
   const [minScore, setMinScore] = useState(0);
-  /**
-   * 是否隐藏「中文源里已有中文版」的英文卡。
-   * 中文库 chatgpt-prompts-chinese 是 f/prompts.chat 的翻译版，同一条提示词会以
-   * 「英文原版 + 中文译文」两条候选出现；审过中文版就不必再审英文那条。
-   * 默认隐藏，但数据没删，关掉开关就能看回来。
-   */
-  const [hideTranslated, setHideTranslated] = useState(true);
   /**
    * 本地草稿是否已载入。
    * 必须用 state 而不是 ref 门控写回：恢复时 setState 要到下一轮渲染才生效，
@@ -398,7 +389,7 @@ export default function ReviewClient({
   }, [token, restored]);
 
   const ready = reviewer.trim().length > 0 && token.trim().length > 0;
-  /** 去重 + 剔除已处理的，但不做语言/分数筛选：语言档的计数要用它，才能恒定显示全量 */
+  /** 去重 + 剔除已处理的；这里不做分数筛选，供分数档计数使用全量 */
   const allQueue = useMemo(() => {
     // 同一份候选可能连着几天都被采集到（指纹相同），跨天去重只留最新一天那条。
     // 不去重会有两个后果：① 列表里同一条重复出现两次；
@@ -415,24 +406,11 @@ export default function ReviewClient({
         return true;
       });
   }, [days, done]);
-  /** 可审的条目：隐藏开关打开时，滤掉「已有中文版」的英文卡 */
-  const visibleQueue = useMemo(
-    () => allQueue.filter(({ item }) => !(hideTranslated && item.zhVersionOf)),
-    [allQueue, hideTranslated],
-  );
-  const translatedCount = allQueue.length - visibleQueue.length;
-  const zhCount = visibleQueue.filter(({ item }) => item.zh).length;
-  const enCount = visibleQueue.length - zhCount;
-  /** 语言筛选后的结果：分数档的计数基于它，这样标签上的数字就是点下去真能看到的条数 */
-  const baseQueue = useMemo(
-    () => visibleQueue.filter(({ item }) => (lang === "all" ? true : lang === "zh" ? item.zh : !item.zh)),
-    [visibleQueue, lang],
-  );
   const queue = useMemo(
-    () => baseQueue.filter(({ item }) => minScore <= 0 || (item.score ?? 0) >= minScore),
-    [baseQueue, minScore],
+    () => allQueue.filter(({ item }) => minScore <= 0 || (item.score ?? 0) >= minScore),
+    [allQueue, minScore],
   );
-  const scores = useMemo(() => baseQueue.map(({ item }) => item.score ?? -1), [baseQueue]);
+  const scores = useMemo(() => allQueue.map(({ item }) => item.score ?? -1), [allQueue]);
   const scoredCount = scores.filter((s) => s >= 0).length;
   const highCount = scores.filter((s) => s >= 4).length;
   const midCount = scores.filter((s) => s >= 3 && s < 4).length;
@@ -731,33 +709,6 @@ export default function ReviewClient({
         ) : null}
 
         <div className="side-card" style={{ marginTop: 16 }}>
-          <h3>先选语言，再逐条过</h3>
-          <p className="kv" style={{ margin: "4px 0 10px" }}>
-            中文来源（chatgpt-prompts-chinese）能直接读懂，英文来源（f/prompts.chat）只需认主题、改写中文由你来填。
-            列表已按 AI 预评分从高到低排，先看分高的。
-          </p>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {(
-              [
-                ["all", `全部 ${zhCount + enCount}`],
-                ["zh", `只看中文 ${zhCount}`],
-                ["en", `只看英文 ${enCount}`],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                className={`chip${lang === key ? " on" : ""}`}
-                aria-pressed={lang === key}
-                onClick={() => setLang(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="side-card" style={{ marginTop: 16 }}>
           <h3>按 AI 预评分快速过</h3>
           <p className="kv" style={{ margin: "4px 0 10px" }}>
             评分来自 <code>node scripts/score.mjs</code> 的预评（0–5 分，越靠上优先看）。
@@ -768,10 +719,10 @@ export default function ReviewClient({
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {(
               [
-                [0, `全部 ${baseQueue.length}`],
-                [3.8, `≥ 3.8 分 ${baseQueue.filter(({ item }) => (item.score ?? 0) >= 3.8).length}`],
-                [3.5, `≥ 3.5 分 ${baseQueue.filter(({ item }) => (item.score ?? 0) >= 3.5).length}`],
-                [3, `≥ 3.0 分 ${baseQueue.filter(({ item }) => (item.score ?? 0) >= 3).length}`],
+                [0, `全部 ${allQueue.length}`],
+                [3.8, `≥ 3.8 分 ${allQueue.filter(({ item }) => (item.score ?? 0) >= 3.8).length}`],
+                [3.5, `≥ 3.5 分 ${allQueue.filter(({ item }) => (item.score ?? 0) >= 3.5).length}`],
+                [3, `≥ 3.0 分 ${allQueue.filter(({ item }) => (item.score ?? 0) >= 3).length}`],
               ] as const
             ).map(([v, label]) => (
               <button
@@ -791,28 +742,6 @@ export default function ReviewClient({
             </div>
           ) : null}
         </div>
-
-        {translatedCount > 0 || !hideTranslated ? (
-          <div className="side-card" style={{ marginTop: 16 }}>
-            <h3>已翻译的英文卡</h3>
-            <p className="kv" style={{ margin: "4px 0 10px" }}>
-              中文库（chatgpt-prompts-chinese）是英文主库的翻译版，同一条提示词会以「英文原版 + 中文译文」两条候选进来。
-              审过中文版就不用再审英文那条，所以默认隐藏了 <b>{allQueue.filter(({ item }) => item.zhVersionOf).length}</b> 条。
-              数据没删，想看回来随时关掉。
-            </p>
-            <label className="filter-row" style={{ marginTop: 0, cursor: "pointer" }}>
-              <input
-                type="checkbox"
-                checked={hideTranslated}
-                onChange={(e) => setHideTranslated(e.target.checked)}
-                style={{ marginRight: 8 }}
-              />
-              <span className="filter-label" style={{ minWidth: 0 }}>
-                隐藏已有中文版的英文卡（当前已隐藏 {translatedCount} 条）
-              </span>
-            </label>
-          </div>
-        ) : null}
 
         <div className="side-card" style={{ marginTop: 16 }}>
           <h3>先填两样东西</h3>
@@ -851,12 +780,7 @@ export default function ReviewClient({
             队列空了。今天没有待审候选，去跑一次 <code>node scripts/collect.mjs</code> 再回来刷新。
           </div>
         ) : null}
-        {queue.length === 0 && allQueue.length > 0 && visibleQueue.length === 0 ? (
-          <div className="empty" style={{ marginTop: 20 }}>
-            当前隐藏了「已有中文版」的英文条目，关掉上方「隐藏已有中文版的英文卡」开关看看。
-          </div>
-        ) : null}
-        {queue.length === 0 && visibleQueue.length > 0 ? (
+        {queue.length === 0 && allQueue.length > 0 ? (
           <div className="empty" style={{ marginTop: 20 }}>
             这个筛选下没有待审条目了，点上面的「全部」或换一个筛选看看。
           </div>
@@ -879,14 +803,8 @@ export default function ReviewClient({
               <div className="card-body">
                 <div className="card-tags">
                   <span className="tag-chip">{item.sourceName}</span>
-                  <span className="tag-chip">{item.zh ? "中文来源" : "英文来源"}</span>
                   <span className="tag-chip">{day.label}</span>
                   <span className="tag-chip">{item.license}</span>
-                  {item.zhVersionOf ? (
-                    <span className="tag-chip" style={{ background: "var(--brand)", color: "#fff" }}>
-                      已有中文版
-                    </span>
-                  ) : null}
                   {suspected ? (
                     <span className="tag-chip" style={{ background: "var(--brand)", color: "#fff" }}>
                       疑似新版

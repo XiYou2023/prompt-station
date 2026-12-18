@@ -127,11 +127,14 @@ npm start            # 默认 3210 端口
 
 提示词正文来自以下开源仓库，均为 CC0-1.0（部分提示词为社区贡献）：
 
-- [f/prompts.chat](https://github.com/f/prompts.chat)（原 awesome-chatgpt-prompts）
+- [Vipuser/chatgpt-prompts-chinese](https://github.com/Vipuser/chatgpt-prompts-chinese)
+- [CHENJIAMIAN/awesome-chatgpt-prompts-zh-cn](https://github.com/CHENJIAMIAN/awesome-chatgpt-prompts-zh-cn)
 
 每条卡片在 `provenance` 里保留了 `repo`、`url`、`fetchedAt` 和 `rawText`，页面上也给出原文链接。转载或二次分发时请保留这些归属信息。
 
 卡片的中文改写、踩坑说明和分层判断是本项目原创。
+
+只收录以中文为主的提示词：正文中汉字数量需占汉字与英文字母总数的一半以上（`lib/language.ts` 的 `isChinesePrompt`，用于采集过滤、审核队列、AI 预填和自动上架）。英文原文的提示词不再采集，也不再上架。
 
 ## 目录
 

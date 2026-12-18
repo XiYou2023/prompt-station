@@ -12,6 +12,7 @@
  *   4. 原文可溯源：每条候选都带 repo / url / license / rawText。
  *   5. 跨天不重复：已出现在其它日期候选文件里的指纹不再收录，从源里继续往后取新条目
  *      ——否则每天都是同一批置顶候选。
+ *   6. 只收中文：正文以中文为主的提示词才保留（isChinesePrompt），英文原文跳过。
  *
  * 用法：
  *   node scripts/collect.mjs                  # 抓全部来源
@@ -22,6 +23,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { isChinesePrompt } from "../lib/language.ts";
 
 const ROOT = process.cwd();
 const OUT_DIR = path.join(ROOT, "data", "candidates");
@@ -40,19 +42,6 @@ const MIN_LEN = 80;
  *   csv      kind=csv 时的列名映射
  */
 const SOURCES = [
-  {
-    key: "prompts-chat",
-    name: "f/prompts.chat（原 awesome-chatgpt-prompts，CC0 开源主库）",
-    kind: "markdown",
-    urls: [
-      "https://ghfast.top/https://raw.githubusercontent.com/f/prompts.chat/main/PROMPTS.md",
-      "https://raw.githubusercontent.com/f/prompts.chat/main/PROMPTS.md",
-    ],
-    repoUrl: "https://github.com/f/prompts.chat",
-    license: "CC0-1.0（仓库 LICENSE，注意其中部分提示词为社区贡献）",
-    /** 主库是 `## 标题` + 围栏代码块的结构，正文在 ``` 里 */
-    markdown: { body: "fence", titlePrefix: "Act as" },
-  },
   {
     key: "chatgpt-prompts-chinese",
     name: "Vipuser2023/chatgpt-prompts-chinese（中文原创 + 翻译，CC0）",
@@ -315,7 +304,8 @@ async function main() {
     if (only && source.key !== only) continue;
     try {
       const { url, text } = await fetchWithMirrors(source.urls);
-      const items = parseByKind(text, source, fetchedAt);
+      const parsed = parseByKind(text, source, fetchedAt);
+      const items = parsed.filter((it) => isChinesePrompt(it.rawText));
       const seen = new Set();
       const kept = [];
       for (const item of items) {
@@ -327,9 +317,11 @@ async function main() {
       if (kept.length === 0) {
         // 抓到了但解析不出东西（多半是页面改成了 JS 渲染），或这一源已经采空，都要明确告警
         const warn =
-          items.length === 0
+          parsed.length === 0
             ? `抓取成功但解析出 0 条（${new URL(url).host}）`
-            : `抓取成功但 ${items.length} 条均已采集过，无新增（${new URL(url).host}）`;
+            : items.length === 0
+              ? `抓取成功但解析出 ${parsed.length} 条，其中 0 条以中文为主（${new URL(url).host}）`
+              : `抓取成功但 ${items.length} 条中文候选均已采集过，无新增（${new URL(url).host}）`;
         report.push({ source, ok: false, fetched: true, count: 0, warn });
         continue;
       }
@@ -347,7 +339,7 @@ async function main() {
     try {
       const parsed = JSON.parse(fs.readFileSync(outFile, "utf8"));
       if (!Array.isArray(parsed)) throw new Error("文件内容不是数组");
-      prev = parsed;
+      prev = parsed.filter((it) => isChinesePrompt(it.rawText));
     } catch (e) {
       throw new Error(`已有候选文件 ${outFile} 解析失败，已停止写入以免覆盖：${e.message}`);
     }

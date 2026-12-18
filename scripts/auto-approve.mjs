@@ -3,7 +3,7 @@
  *
  * 做什么：
  *   1. 扫 data/scores 全部日期，挑出 score >= 阈值（默认 3.8）的候选；
- *   2. 剔除已上架、已驳回、疑似已有卡的新版（同仓库同来源锚点，或旧卡原文相似度 >= 0.75）、
+ *   2. 剔除非中文正文、已上架、已驳回、疑似已有卡的新版（同仓库同来源锚点，或旧卡原文相似度 >= 0.75）、
  *      与库内卡片高度近似（相似度 >= 0.9）的；
  *   3. 让模型补齐 before / pitfalls / whyItWorks / oneLiner / tags；
  *   4. 调 lib/review-server.ts 的 approve() 真正上架——不复制它的校验逻辑。
@@ -74,7 +74,7 @@ const SYSTEM_PROMPT = `你是提示词站的编辑助手。给你一条从开源
 - 全部用简体中文。after 字段由程序直接用原文，你不用输出。
 - before 必须是「新手原话」级别：短、口语、信息不全，比如「Excel 公式怎么用 VLOOKUP」。不要把它写成完整的提示词。
 - pitfalls 要具体到能指导操作（比如「WPS 与 Excel 函数兼容性有差异，用 WPS 要说明」），不要写「注意质量」这种空话。
-- 原文是英文的，标题与说明翻成中文，但不要改变原意，不要添加原文没有的能力。
+- 输入保证是中文提示词（可能夹有英文术语、变量或代码片段），保留这些术语，不要改变原意，不要添加原文没有的能力。
 - 拿不准的事实不要编，宁可在 pitfalls 里写「需人工确认」。
 - layer：L0=一句话指令；L1=角色+清晰指令；L2=有结构的分步指令；L3=整合工作流/多步骤/约束；L4=完整方法论。`;
 
@@ -223,6 +223,7 @@ async function main() {
   const { promptCardsForSimilarity, prompts } = await import("../lib/prompts.ts");
   const { buildVersionIndex, findSuspectedUpdates, versionCardOf } = await import("../lib/version.ts");
   const { readReviewed } = await import("../lib/review.ts");
+  const { isChinesePrompt } = await import("../lib/language.ts");
 
   const { scores, cands } = loadAll();
   const rejected = new Set(readReviewed().items.filter((e) => e.action === "rejected").map((e) => e.fingerprint));
@@ -230,7 +231,7 @@ async function main() {
   const versionIndex = buildVersionIndex(prompts);
 
   const picked = [];
-  const skipped = { low: 0, adopted: 0, rejected: 0, noCand: 0, truncated: [], suspected: [], similar: [] };
+  const skipped = { low: 0, adopted: 0, rejected: 0, noCand: 0, nonChinese: 0, truncated: [], suspected: [], similar: [] };
 
   for (const s of [...scores.values()].sort((a, b) => b.score - a.score)) {
     if (!(s.score >= minScore)) {
@@ -240,6 +241,10 @@ async function main() {
     const cand = cands.get(s.fingerprint);
     if (!cand) {
       skipped.noCand++;
+      continue;
+    }
+    if (!isChinesePrompt(cand.rawText)) {
+      skipped.nonChinese++;
       continue;
     }
     if (isAdopted(cand.rawText)) {
@@ -274,7 +279,7 @@ async function main() {
 
   console.log(`阈值 ${minScore} 分｜评分总数 ${scores.size}｜命中 ${picked.length} 条待上架`);
   console.log(
-    `跳过：低于阈值 ${skipped.low}｜已上架 ${skipped.adopted}｜已驳回 ${skipped.rejected}｜缺候选 ${skipped.noCand}｜原文截断 ${skipped.truncated.length}｜疑似新版 ${skipped.suspected.length}｜高度近似 ${skipped.similar.length}`,
+    `跳过：低于阈值 ${skipped.low}｜已上架 ${skipped.adopted}｜已驳回 ${skipped.rejected}｜缺候选 ${skipped.noCand}｜非中文 ${skipped.nonChinese}｜原文截断 ${skipped.truncated.length}｜疑似新版 ${skipped.suspected.length}｜高度近似 ${skipped.similar.length}`,
   );
   for (const x of skipped.truncated) {
     console.log(`  ✂ 截断跳过：${x.title.slice(0, 30)}（原文顶到 ${x.len} 字上限，等重采）`);

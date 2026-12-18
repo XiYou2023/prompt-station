@@ -25,6 +25,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { isChinesePrompt } from "../lib/language.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const CAND_DIR = path.join(ROOT, "data", "candidates");
@@ -38,7 +39,7 @@ const CONCURRENCY = Math.max(1, Number(process.env.SCORE_CONCURRENCY || 4));
 /** 提示词要服务的常见目标。 */
 const GOALS = ["写作文案", "做PPT", "做海报", "数据分析", "办公自动化", "学习顾问", "生活助手"];
 
-const SYSTEM_PROMPT = `你是提示词收录编辑的初筛助手。给你一条从开源仓库抓来的提示词（可能是英文或中文），按下面的标准打分并输出 JSON，不要输出任何别的文字。
+const SYSTEM_PROMPT = `你是提示词收录编辑的初筛助手。给你一条从开源仓库抓来的中文提示词（正文以中文为主，可能夹有英文术语、变量或代码片段），按下面的标准打分并输出 JSON，不要输出任何别的文字。
 
 输出严格是一个 JSON 对象：
 {"score": 0~5 的一位小数,
@@ -229,7 +230,17 @@ async function main() {
       console.warn(`! 候选文件损坏，跳过：${candFile}（${e.message}）`);
       continue;
     }
-    const prev = readScoreFile(date);
+    items = items.filter((c) => isChinesePrompt(c.rawText));
+    const itemFps = new Set(items.map((c) => c.fingerprint));
+    const prevAll = readScoreFile(date);
+    const prev = prevAll.filter((s) => itemFps.has(s.fingerprint));
+    const scoreFile = path.join(SCORE_DIR, `${date}.json`);
+    if (prev.length !== prevAll.length) {
+      // 英文候选的旧评分不再保留：只留下当前中文候选的评分
+      fs.mkdirSync(SCORE_DIR, { recursive: true });
+      fs.writeFileSync(`${scoreFile}.tmp`, JSON.stringify(prev, null, 2));
+      fs.renameSync(`${scoreFile}.tmp`, scoreFile);
+    }
     const scored = new Map(prev.map((s) => [s.fingerprint, s]));
 
     let todo = items.filter((c) => rescore || !scored.has(c.fingerprint));
