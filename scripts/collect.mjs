@@ -65,7 +65,8 @@ const SOURCES = [
     ],
     repoUrl: "https://github.com/CHENJIAMIAN/awesome-chatgpt-prompts-zh-CN",
     license: "CC0-1.0",
-    csv: { hasHeader: true, columns: { slug: "act", title: "act", prompt: "prompt" } },
+    /** 这个仓库的 CSV 带表头，且只有两列：行动（标题）、提示（正文） */
+    csv: { hasHeader: true, columns: { title: "行动", prompt: "提示" } },
   },
 ];
 
