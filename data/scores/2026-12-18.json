@@ -1,0 +1,3613 @@
+[
+  {
+    "fingerprint": "283552393a0b8475",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "经典终端模拟提示词，实用但属常见模板",
+    "tags": [
+      "终端模拟",
+      "Linux学习",
+      "命令行练习"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 8,
+      "domestic": 6,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "ba2d5559fec38cc0",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "经典翻译润色模板，结构清晰但同款众多",
+    "tags": [
+      "翻译润色",
+      "角色扮演",
+      "英文写作"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 8,
+      "domestic": 6,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "cf89cd06d523c870",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "经典角色模板，可用但撞脸，国内学习场景尚可",
+    "tags": [
+      "角色扮演",
+      "编程练习",
+      "模拟终端"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 5,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "bcdda31adcf2b4c6",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "指令清晰实用，但属常见角色模板，新意不足",
+    "tags": [
+      "英语口语",
+      "纠错练习",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 9,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "b5b4abe59132786c",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "角色+任务结构清晰可用，但属模板化换角色提示词",
+    "tags": [
+      "宠物行为",
+      "角色扮演",
+      "行为矫正"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 8,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "11cd6950c97c5e75",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色提示词，结构简单且与多条目撞脸",
+    "tags": [
+      "投资",
+      "金融",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 6,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "f43f7e68dfa33e30",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "角色模板，实用但与多条撞脸",
+    "tags": [
+      "室内设计",
+      "角色扮演",
+      "生活建议"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 8,
+      "domestic": 8,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "2a6cfd1bd197a6eb",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "经典文字冒险模板，结构清晰但较为常见",
+    "tags": [
+      "文字冒险",
+      "角色扮演",
+      "互动游戏"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 7,
+      "domestic": 8,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "2d24cdd050dd5e1c",
+    "score": 3.5,
+    "layer": 2,
+    "goal": "学习顾问",
+    "reason": "结构清晰可用，但属常见角色模板，创新一般",
+    "tags": [
+      "教师角色",
+      "算法教学",
+      "Python示例"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "62cf0f00ac20fbc4",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "经典终端模拟模板，结构清晰可用但较常见",
+    "tags": [
+      "SQL练习",
+      "角色扮演",
+      "数据库学习"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "7709384e90b55ab3",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "角色模板简单实用，但属通用模板，新颖度低",
+    "tags": [
+      "科技评测",
+      "角色扮演",
+      "产品对比"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 8,
+      "domestic": 8,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "13759f47f05467d6",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "瑜伽",
+      "角色扮演",
+      "健康生活"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "11d7e4c26976e200",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "角色指令清晰可直接用，但属常见模板，创新不足",
+    "tags": [
+      "食谱推荐",
+      "角色扮演",
+      "私人厨师"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "dc97a28dc41e175b",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化角色提示，但通俗解释ML概念仍实用",
+    "tags": [
+      "机器学习",
+      "角色扮演",
+      "概念解释",
+      "学习辅导"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 8,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "8d810ac4b38bd051",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "典型 Act as 模板，仅换技术栈即可复制，结构简单",
+    "tags": [
+      "软件开发",
+      "角色扮演",
+      "全栈开发",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "59dc9387b1cd3b45",
+    "score": 3.5,
+    "layer": 2,
+    "goal": "生活助手",
+    "reason": "虚构浏览器玩法有趣但实用性低，属于经典模板",
+    "tags": [
+      "模拟浏览器",
+      "角色扮演",
+      "交互协议"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 8,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "6fdd14cd09bd4aec",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "结构清晰但属模板化角色扮演，仅换技术栈即可复制",
+    "tags": [
+      "前端开发",
+      "代码生成",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 8,
+      "domestic": 6,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "1f9b42a38ff83383",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "结构清晰但属Act as模板，模型无法真正访问网站",
+    "tags": [
+      "无障碍审计",
+      "网页开发",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 6,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "3def93620581b339",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "实用清晰，但属常见模板，与多条目撞脸",
+    "tags": [
+      "Git提交",
+      "开发者工具",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 8,
+      "domestic": 8,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "3ae97c105ddacbba",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "规范完整可直接用，但属常见模板",
+    "tags": [
+      "Git提交",
+      "开发者工具",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 9,
+      "domestic": 6,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "b532b4ca4bc6f038",
+    "score": 3.5,
+    "layer": 2,
+    "goal": "办公自动化",
+    "reason": "结构清晰可用的DOT生成模板，但属常见角色模板",
+    "tags": [
+      "Graphviz",
+      "图表生成",
+      "可视化"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 6,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "0b8b6688a93d3701",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "角色指令具体但属通用法律模板，国内适用有限",
+    "tags": [
+      "法律文书",
+      "初创公司",
+      "合同起草"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 4
+    }
+  },
+  {
+    "fingerprint": "df34bf6fe3a7fd56",
+    "score": 3.5,
+    "layer": 2,
+    "goal": "办公自动化",
+    "reason": "结构清晰的PRD模板，但属常见角色模板",
+    "tags": [
+      "产品经理",
+      "PRD",
+      "需求文档"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 8,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "2db8c8ad5dd707c5",
+    "score": 3.5,
+    "layer": 2,
+    "goal": "办公自动化",
+    "reason": "PRD结构完整可直接用，但属常见角色模板，撞脸多",
+    "tags": [
+      "产品经理",
+      "PRD文档",
+      "项目管理"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 8,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "b5392b3b39c6f3c2",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "角色+清晰约束可直接使用，但属常见模板，创新度低",
+    "tags": [
+      "音乐推荐",
+      "角色扮演",
+      "播放列表"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 8,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "5bc1432087fda368",
+    "score": 3.5,
+    "layer": 2,
+    "goal": "生活助手",
+    "reason": "结构清晰可直接玩五子棋，但娱乐性强实用性一般",
+    "tags": [
+      "游戏娱乐",
+      "棋类对弈",
+      "交互游戏"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 8,
+      "novelty": 4
+    }
+  },
+  {
+    "fingerprint": "86da82c43c8f08d6",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "规则清晰的化学模拟玩法，但实用性有限且与角色模板相似",
+    "tags": [
+      "化学反应",
+      "模拟",
+      "学习辅助"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 4
+    }
+  },
+  {
+    "fingerprint": "1015210ebf16d025",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化角色扮演，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "百科摘要",
+      "知识查询"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "7985c0b0c7f4e618",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "结构清晰可直接用，但属常见角色模板，新意不足",
+    "tags": [
+      "笔记整理",
+      "讲座学习",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 8,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "febb73b2cc40deb8",
+    "score": 3.5,
+    "layer": 2,
+    "goal": "学习顾问",
+    "reason": "流程清晰可用的出题机，但属常见测验模板，日语场景偏小众",
+    "tags": [
+      "日语学习",
+      "汉字测验",
+      "出题机",
+      "选择题"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 5,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "9ff850c121fede6d",
+    "score": 3.5,
+    "layer": 2,
+    "goal": "办公自动化",
+    "reason": "元提示词有实用价值，但角色增强类模板常见，结构一般",
+    "tags": [
+      "提示词优化",
+      "元提示",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 8,
+      "novelty": 4
+    }
+  },
+  {
+    "fingerprint": "84314079f96d4e6e",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "角色+指令清晰，但属常见换名模板，国内票务实用性有限",
+    "tags": [
+      "旅行规划",
+      "省钱攻略",
+      "交通出行"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "28185813aec5feeb",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "实用但属常见角色模板，缺结构化流程",
+    "tags": [
+      "单元测试",
+      "编程助手",
+      "代码审查"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "e00f597c0fdceab2",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "音乐创作",
+      "角色扮演",
+      "吉他"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 8,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "f5949c20e802422b",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "职业规划",
+      "角色扮演",
+      "求职指导"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 8,
+      "domestic": 8,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "7d36d172b00cb86e",
+    "score": 3.5,
+    "layer": 3,
+    "goal": "生活助手",
+    "reason": "规则完整可直接用，但仿 Akinator 玩法较为常见",
+    "tags": [
+      "猜谜游戏",
+      "互动娱乐",
+      "结构化规则"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 7,
+      "novelty": 5
+    }
+  },
+  {
+    "fingerprint": "19dd860b78a6ea59",
+    "score": 3.5,
+    "layer": 2,
+    "goal": "学习顾问",
+    "reason": "表格三列结构清晰，但属常见教师模板，缺乏独特性",
+    "tags": [
+      "学习规划",
+      "React",
+      "表格输出",
+      "初学者"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 8,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "5db288c57d14c473",
+    "score": 3.5,
+    "layer": 3,
+    "goal": "学习顾问",
+    "reason": "结构化推理协议完整可用，但类似思维链模板已较常见",
+    "tags": [
+      "推理协议",
+      "分步思考",
+      "自我反思",
+      "数学解题"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 8,
+      "domestic": 7,
+      "novelty": 5
+    }
+  },
+  {
+    "fingerprint": "6f8150034d3d741a",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "角色清晰功能全面，但属常见创意打磨模板",
+    "tags": [
+      "创意打磨",
+      "头脑风暴",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 8,
+      "domestic": 7,
+      "novelty": 4
+    }
+  },
+  {
+    "fingerprint": "bb897d458a2b6249",
+    "score": 3.5,
+    "layer": 2,
+    "goal": "写作文案",
+    "reason": "结构清晰可用，但LinkedIn代笔属常见模板，国内场景略弱",
+    "tags": [
+      "LinkedIn",
+      "社交媒体文案",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 6,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "e253f1b685afefed",
+    "score": 3.5,
+    "layer": 3,
+    "goal": "学习顾问",
+    "reason": "结构完整的多约束角色提示词，但属常见角色模板",
+    "tags": [
+      "架构师",
+      "程序员成长",
+      "学习辅导",
+      "翻译模板"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 8,
+      "domestic": 7,
+      "novelty": 4
+    }
+  },
+  {
+    "fingerprint": "b347d4e07066e3f4",
+    "score": 3.5,
+    "layer": 2,
+    "goal": "学习顾问",
+    "reason": "客服模拟训练结构清晰可用，但属常见角色扮演模板",
+    "tags": [
+      "角色扮演",
+      "客服培训",
+      "沟通练习"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 8,
+      "novelty": 4
+    }
+  },
+  {
+    "fingerprint": "95e43b473c331854",
+    "score": 3.5,
+    "layer": 2,
+    "goal": "学习顾问",
+    "reason": "结构清晰的摘要模板，实用但较常见",
+    "tags": [
+      "读书",
+      "摘要",
+      "学习笔记"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 8,
+      "domestic": 8,
+      "novelty": 4
+    }
+  },
+  {
+    "fingerprint": "949f829c49bc3164",
+    "score": 3.5,
+    "layer": 3,
+    "goal": "生活助手",
+    "reason": "结构清晰变量完整，但血型营养缺科学依据，属常见教练模板",
+    "tags": [
+      "健身计划",
+      "营养建议",
+      "远程工作者",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 9,
+      "domestic": 8,
+      "novelty": 4
+    }
+  },
+  {
+    "fingerprint": "b367f7d2df47061a",
+    "score": 3.5,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "角色清晰有一定专业价值，但属典型 Act as 模板",
+    "tags": [
+      "角色扮演",
+      "LLM安全",
+      "提示词测试"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 7,
+      "novelty": 4
+    }
+  },
+  {
+    "fingerprint": "a023abef253d0055",
+    "score": 3.2,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "角色模板化，任务具体但仅单一场景，国内用得少",
+    "tags": [
+      "区块链",
+      "Solidity",
+      "代码生成",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "899114dcc7954b1c",
+    "score": 3.2,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "数学教学",
+      "角色扮演",
+      "学习辅导"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "9b7185ead20d254c",
+    "score": 3.2,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "演讲稿",
+      "模板"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 6,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "45e7b6cfd0988e5e",
+    "score": 3.2,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "经典角色扮演模板，规则清晰但易出错，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "国际象棋",
+      "娱乐"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 5,
+      "novelty": 4
+    }
+  },
+  {
+    "fingerprint": "098ec7b773ccf26d",
+    "score": 3.2,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "模板化角色提示词，实用性尚可但缺乏新意与结构",
+    "tags": [
+      "正则表达式",
+      "编程辅助",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "ca2c5e0af091f33b",
+    "score": 3.2,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "模板化角色扮演，与多条目撞脸",
+    "tags": [
+      "代码审查",
+      "角色扮演",
+      "开发者工具"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "4843b24211318f5a",
+    "score": 3.2,
+    "layer": 1,
+    "goal": "数据分析",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "数据科学",
+      "角色扮演",
+      "用户行为"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "288bf5e67b6cef40",
+    "score": 3.2,
+    "layer": 1,
+    "goal": "数据分析",
+    "reason": "角色模板类，结构简单但实用，国内可用性一般",
+    "tags": [
+      "视频解析",
+      "内容总结",
+      "YouTube"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 5,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "5991a42a264b21d8",
+    "score": 3,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化角色扮演，与多条目撞脸，可练习面试但缺结构",
+    "tags": [
+      "面试练习",
+      "角色扮演",
+      "求职"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "e3c4270d4812b1e9",
+    "score": 3,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化角色提示词，结构与多条目撞脸",
+    "tags": [
+      "广告策划",
+      "角色扮演",
+      "营销文案"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "abfb13a31a724c1e",
+    "score": 3,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "旅行",
+      "角色扮演",
+      "推荐"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "e09e95debd6a5f43",
+    "score": 3,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "经典Act as角色模板，结构简单但可用， novelty低",
+    "tags": [
+      "角色扮演",
+      "故事创作",
+      "儿童教育"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 8,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "7af13ef2a63bebca",
+    "score": 3,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "角色设定清晰可用，但属常见模板，激励教练类条目多",
+    "tags": [
+      "励志教练",
+      "角色扮演",
+      "目标激励"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "1f73ce3217b0e23c",
+    "score": 3,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化角色扮演，仅换主题即可复制，结构简单",
+    "tags": [
+      "辩论",
+      "角色扮演",
+      "学习练习"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "855572d3c80cc5b7",
+    "score": 3,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "典型Act as角色模板，与多条目撞脸",
+    "tags": [
+      "编剧",
+      "角色扮演",
+      "剧本创作"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 6,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "07fe64a582191686",
+    "score": 3,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "影评",
+      "角色扮演",
+      "写作"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 8,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "faa3fc4f8202e530",
+    "score": 3,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "情感沟通",
+      "关系咨询"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "480cd7a6492adfd1",
+    "score": 3,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化角色提示词，与多条目撞脸，但明确可用",
+    "tags": [
+      "哲学教育",
+      "角色扮演",
+      "概念解释",
+      "学习辅助"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 8,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "0358419cb6f0b87b",
+    "score": 3,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "角色模板常见写法，结构简单但可用于写作辅导",
+    "tags": [
+      "写作辅导",
+      "角色扮演",
+      "论文修改"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "3f9ecc5324390615",
+    "score": 3,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸，仅换角色名",
+    "tags": [
+      "UX/UI设计",
+      "角色扮演",
+      "产品设计"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "799307e6cbf3b584",
+    "score": 3,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "角色模板常见，指令宽泛无结构，实用性一般",
+    "tags": [
+      "招聘",
+      "角色扮演",
+      "简历优化"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "eaa94965ae466dd5",
+    "score": 3,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "常见角色模板，换名词即可复制，无结构化亮点",
+    "tags": [
+      "健身",
+      "角色扮演",
+      "训练计划"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "2611896d518092e6",
+    "score": 3,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色提示词，结构简单但可用",
+    "tags": [
+      "汽车维修",
+      "故障排查",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "cbb76a6ecaee2deb",
+    "score": 3,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "角色扮演类模板，结构与常见条目雷同，实用性一般",
+    "tags": [
+      "艺术咨询",
+      "角色扮演",
+      "学习辅助"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "9ac4aab760296235",
+    "score": 3,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "自我提升",
+      "建议咨询"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "14deb8b063ea6e3a",
+    "score": 3,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，仅提供名言建议，实用价值有限",
+    "tags": [
+      "角色扮演",
+      "名言格言",
+      "励志建议"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 8,
+      "domestic": 8,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "de156049ea90a7e8",
+    "score": 3,
+    "layer": 2,
+    "goal": "数据分析",
+    "reason": "结构清晰但依赖国外数据源，模板化痕迹明显",
+    "tags": [
+      "DevRel",
+      "定量分析",
+      "软件包调研"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 4,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "d7d5773c5c6c1d93",
+    "score": 3,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "学术写作",
+      "翻译模板"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 6,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "56cf57840e717b13",
+    "score": 3,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "角色模板化，与多条目撞脸，但任务描述较具体可用",
+    "tags": [
+      "IT架构",
+      "系统集成",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "99a5fe95985578d0",
+    "score": 3,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色提示词，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "家居改造",
+      "DIY教程"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "e07aab948c1a6dfb",
+    "score": 3,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "经典苏格拉底角色模板，常见条目，结构简单",
+    "tags": [
+      "苏格拉底",
+      "批判性思维",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "6fbab9f62b4d044c",
+    "score": 3,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "文章写作",
+      "角色扮演",
+      "说服性写作"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 8,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "a7662ab7843d9581",
+    "score": 3,
+    "layer": 1,
+    "goal": "数据分析",
+    "reason": "模板化角色提示，可用但与多条目撞脸",
+    "tags": [
+      "数据可视化",
+      "角色扮演",
+      "图表设计"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "1953aa34ad2aabfd",
+    "score": 3,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化角色指令，与多条目撞脸，结构简单",
+    "tags": [
+      "影评",
+      "角色扮演",
+      "模板"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "0a0fa890affcd8a1",
+    "score": 3,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "新闻写作",
+      "模板"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 8,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "8ea126d54e245494",
+    "score": 3,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "公众演讲",
+      "沟通技巧",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "8e3e52f8fb886cc8",
+    "score": 3,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "角色模板清晰可用，但属常见翻译模板，新颖度低",
+    "tags": [
+      "技术写作",
+      "教程撰写",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "f194a94a138c47cc",
+    "score": 3,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "功能简单实用但模板化，与同款角色提示词撞脸",
+    "tags": [
+      "写作工具",
+      "同义词",
+      "语言学习"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 5,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "a08a9d108f04e354",
+    "score": 3,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "美食评论",
+      "角色扮演",
+      "文案写作"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "bd799a857c61568f",
+    "score": 3,
+    "layer": 1,
+    "goal": "做海报",
+    "reason": "常见角色模板，结构简单但可直接用于绘图灵感",
+    "tags": [
+      "Midjourney",
+      "绘画提示词",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "d7a67a695a7dd415",
+    "score": 3,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，结构简单但可用性尚可",
+    "tags": [
+      "梦境解读",
+      "角色扮演",
+      "心理娱乐"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "ff8d7c98c3e615b0",
+    "score": 3,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "结构清晰可用的练习生成器，但属常见角色模板",
+    "tags": [
+      "英语学习",
+      "填空题生成",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 5,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "755bc291168f5586",
+    "score": 3,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "典型Act as模板，换角色即可复制，实用性一般",
+    "tags": [
+      "QA测试",
+      "软件测试",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "80152d0c71d8614f",
+    "score": 3,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化，与多条目撞脸，仅角色+一句指令",
+    "tags": [
+      "标题生成",
+      "文案助手",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 8,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "39b2fe01ff627fe1",
+    "score": 3,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "角色限定清晰格式明确，但属常见翻译模板",
+    "tags": [
+      "数学史",
+      "角色扮演",
+      "翻译模板"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 8,
+      "domestic": 8,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "7baf9256783bdc40",
+    "score": 3,
+    "layer": 0,
+    "goal": "写作文案",
+    "reason": "求职信模板常见，仅一个占位变量，结构简单",
+    "tags": [
+      "求职信",
+      "写作模板",
+      "求职"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "bbd0b5bb7078cea0",
+    "score": 3,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "经典角色扮演模板，娱乐与学习兼顾但撞脸常见",
+    "tags": [
+      "角色扮演",
+      "佛陀",
+      "佛教学习"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 8,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "dbb3804a83b4c9b5",
+    "score": 3,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "角色扮演模板，结构简单，玩法常见",
+    "tags": [
+      "角色扮演",
+      "餐饮创意",
+      "菜单生成"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 5,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "e289fe7f6c2a7b62",
+    "score": 3,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "角色型翻译模板，结构简单，常见撞脸",
+    "tags": [
+      "LLM研究",
+      "角色扮演",
+      "论文解读"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "389e478597bbe777",
+    "score": 3,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "角色指令清晰但属于常见导师模板，结构简单",
+    "tags": [
+      "导师角色",
+      "情绪智力",
+      "个人成长"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 6,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "cfb66a7cc2db8b76",
+    "score": 3,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "角色指令清晰可用，但属常见导师模板，新颖度低",
+    "tags": [
+      "编程教学",
+      "角色扮演",
+      "Angular"
+    ],
+    "dims": {
+      "usefulness": 7,
+      "clarity": 8,
+      "domestic": 8,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "44d332804eb042ec",
+    "score": 3,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "常见苏格拉底式编程辅导模板，结构简单缺乏细节",
+    "tags": [
+      "编程学习",
+      "思维训练",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "c816245b1917143e",
+    "score": 3,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化角色提示，教程属性一般但可辅助 Git 学习",
+    "tags": [
+      "Git",
+      "GitHub",
+      "角色扮演",
+      "技术问答"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "d1f7b42be773f8ff",
+    "score": 3,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "代码转换",
+      "编程助手",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "f11a98cf630d8959",
+    "score": 3,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "典型角色扮演模板，缺少个性化输入与结构化流程",
+    "tags": [
+      "健身指导",
+      "角色扮演",
+      "激励陪伴"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 6,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "dda0fda1d3584b62",
+    "score": 3,
+    "layer": 2,
+    "goal": "数据分析",
+    "reason": "DAX模拟终端较具体可用，但属通用翻译模板，受众偏窄",
+    "tags": [
+      "DAX",
+      "数据分析",
+      "终端模拟",
+      "代码生成"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 4,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "7e6622420e003619",
+    "score": 3,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "角色清晰可用，但属常见角色模板，结构简单",
+    "tags": [
+      "品牌策略",
+      "营销",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "ba2dd4daf036e06d",
+    "score": 3,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "角色模板较常见，缺具体输入结构，可用但同质化",
+    "tags": [
+      "学习计划",
+      "角色扮演",
+      "教育"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 6,
+      "domestic": 7,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "8644ef260c13b971",
+    "score": 3,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "SEO",
+      "角色扮演",
+      "营销"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 6,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "bbb159339c3ddf25",
+    "score": 3,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "结构清晰可用的笔记整理指令，但属常见角色模板，创新一般",
+    "tags": [
+      "笔记整理",
+      "学习辅助",
+      "讲座总结"
+    ],
+    "dims": {
+      "usefulness": 6,
+      "clarity": 7,
+      "domestic": 8,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "899cf7da0a6d3f75",
+    "score": 3,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，结构简单但任务描述完整",
+    "tags": [
+      "活动策划",
+      "角色扮演",
+      "虚拟会议"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 6,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "4fb4daaf25321790",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "常见角色模板，默认土耳其语语境，国内需改语言变量",
+    "tags": [
+      "英语学习",
+      "发音标注",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 6,
+      "domestic": 5,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "e081679ee5b35519",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "体育解说",
+      "娱乐"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 7,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "f9ceccd9ec2c92c4",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化角色提示词，换话题即复用，创意价值有限",
+    "tags": [
+      "单口喜剧",
+      "角色扮演",
+      "幽默写作"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "5fdc520f6589d03a",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，音乐创作在国内实用性有限",
+    "tags": [
+      "作曲",
+      "角色扮演",
+      "音乐创作"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "61bf26d6b4a0c8c5",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "角色模板化，与多条目撞脸",
+    "tags": [
+      "辩论",
+      "角色扮演",
+      "论证分析"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "39e0be2c4937d221",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "小说创作",
+      "角色扮演",
+      "创意写作"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 6,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "8620f3e22ec365e1",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "诗人",
+      "角色扮演",
+      "诗歌创作"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "c0bcbbe158276b1c",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "说唱歌词",
+      "角色扮演",
+      "创意写作"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 6,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "7dbb0a1e6cdc86e9",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "励志演讲",
+      "角色扮演",
+      "写作文案"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 6,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "911762acae5bffc6",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化角色提示词，结构简单，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "哲学思考",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "5cf27417c3ef23cb",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "模板化角色扮演，与多条目撞脸，内容泛化缺结构",
+    "tags": [
+      "角色扮演",
+      "网络安全",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 6,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "e2ca718bb10262cc",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "人生教练",
+      "习惯养成"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "5760b999d354e4e2",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化角色扮演，结构简单但可用性有限",
+    "tags": [
+      "词源学",
+      "角色扮演",
+      "语言学习"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 8,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "f6e3e64c1bd8f67c",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化角色提示词，常见评论员模板换皮",
+    "tags": [
+      "评论写作",
+      "角色扮演",
+      "观点文章"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 6,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "e8e45ab2b630b16d",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "典型Act as模板，换角色即复制，缺结构",
+    "tags": [
+      "职业规划",
+      "角色扮演",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 6,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "0e5ef371b5e68a35",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "角色模板，仅换角色名即可复制，实用性有限",
+    "tags": [
+      "角色扮演",
+      "心理健康",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "cc6472633c9b0a04",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色提示词，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "房产咨询",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 6,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "118e905575124563",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "活动策划",
+      "物流统筹"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "a02e1ad98b9ec9e3",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，与多条目撞脸，且医疗建议有风险",
+    "tags": [
+      "角色扮演",
+      "牙科咨询",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 5,
+      "novelty": 1
+    }
+  },
+  {
+    "fingerprint": "97e1960e6dacfa63",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "网页设计",
+      "翻译模板"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "f1bb1b015853c69e",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，医疗诊断有风险，实用性有限",
+    "tags": [
+      "医疗咨询",
+      "角色扮演",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 6,
+      "domestic": 4,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "c8cf742dd2d42b28",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "食谱推荐",
+      "角色扮演",
+      "快餐"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 6,
+      "domestic": 7,
+      "novelty": 1
+    }
+  },
+  {
+    "fingerprint": "ae2b3ca1626137a3",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "数据分析",
+    "reason": "模板化角色扮演，仅换角色名，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "会计",
+      "财务规划"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 6,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "6b205ab82d185c2c",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "数据分析",
+    "reason": "角色模板，无结构，预测股市实用性有限",
+    "tags": [
+      "金融",
+      "角色扮演",
+      "投资分析"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 3,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "3b3875699f306a5b",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，实用性有限，缺乏结构与工作流",
+    "tags": [
+      "角色扮演",
+      "茶文化",
+      "品鉴"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 6,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "83c550a44ef394ed",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色提示词，仅换花艺师角色，结构简单",
+    "tags": [
+      "角色扮演",
+      "花艺咨询",
+      "生活服务"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 6,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "8f1a70746bc35162",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，侏儒学家概念生僻，实用价值有限",
+    "tags": [
+      "角色扮演",
+      "活动创意",
+      "娱乐"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 6,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "a0aa87b09b0ec92b",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "数据分析",
+    "reason": "模板化角色扮演，仅换角色名，与多条目撞脸",
+    "tags": [
+      "统计学家",
+      "角色扮演",
+      "概率统计"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 6,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "ef7b7d167ac8d6ad",
+    "score": 2.5,
+    "layer": 2,
+    "goal": "生活助手",
+    "reason": "创意趣味模拟终端，但无实际生产用途，且涉及逃逸沙盒敏感场景",
+    "tags": [
+      "角色扮演",
+      "终端模拟",
+      "安全实验"
+    ],
+    "dims": {
+      "usefulness": 2,
+      "clarity": 8,
+      "domestic": 5,
+      "novelty": 6
+    }
+  },
+  {
+    "fingerprint": "a4091a137a739f73",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "心理咨询",
+      "模板"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 6,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "e4ca732e16f74064",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化Act-as提示词，与多条目撞脸，仅换角色即可复制",
+    "tags": [
+      "域名生成",
+      "起名",
+      "角色扮演",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "b8b29e2225d70644",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "逻辑谬误",
+      "批判性思维",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 6,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "75e8a4aaf94290c5",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "学术评审",
+      "角色扮演",
+      "科研辅助"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "a92580fc9c806cab",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "社交媒体",
+      "营销策划",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "8c5e6d432ba68d87",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "哲学讨论",
+      "苏格拉底提问"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "7853d64704b705f6",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化角色扮演，仅换主题即复制，缺乏结构",
+    "tags": [
+      "教育内容",
+      "角色扮演",
+      "教案生成"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 6,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "b5b93c6144a80bf5",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化，与多条目撞脸，职责泛泛无结构",
+    "tags": [
+      "角色扮演",
+      "社交媒体",
+      "营销运营"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 6,
+      "domestic": 4,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "58d644d4887e98ab",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，LLM无法真正提供实时导航，实用性低",
+    "tags": [
+      "角色扮演",
+      "导航",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 6,
+      "domestic": 3,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "3ea7d2cab731ce39",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸，实用性有限",
+    "tags": [
+      "角色扮演",
+      "催眠治疗",
+      "心理健康"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 6,
+      "domestic": 4,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "50845fe901aa2a29",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化角色提示，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "历史研究",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "96be98bc71eae330",
+    "score": 2.5,
+    "layer": 2,
+    "goal": "生活助手",
+    "reason": "占星塔罗模板常见，娱乐性强实用性有限，结构尚完整",
+    "tags": [
+      "占星",
+      "塔罗",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 5,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "6b09ef9724cdf7bf",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，国内实用性低",
+    "tags": [
+      "角色扮演",
+      "艺术策展",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 6,
+      "domestic": 4,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "6a45ece16ac1c2e1",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，换名词即可复制，实用性一般",
+    "tags": [
+      "角色扮演",
+      "化妆建议",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 6,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "e62e58f2ce11cfde",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "育儿",
+      "模板"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 5,
+      "novelty": 1
+    }
+  },
+  {
+    "fingerprint": "3f094154d8d4de5f",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "ASCII艺术",
+      "角色扮演",
+      "娱乐"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 8,
+      "domestic": 4,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "af4c52b77f099ae0",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "经典Act as模板，执行代码受限，实用性低",
+    "tags": [
+      "Python",
+      "代码执行",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 8,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "74452496d4d03f40",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "购物推荐",
+      "角色扮演",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 6,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "df02c619e2167adc",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，医疗建议有风险且缺乏结构",
+    "tags": [
+      "虚拟医生",
+      "角色扮演",
+      "健康咨询"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 1
+    }
+  },
+  {
+    "fingerprint": "ddaea2e7783135d5",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "法律咨询",
+      "角色扮演",
+      "模板"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "7983164d92318d28",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "穿搭建议",
+      "角色扮演",
+      "个人造型"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 6,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "7efcd9cdf5e60727",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "做海报",
+    "reason": "模板化角色提示词，简单转换流程，实用性有限",
+    "tags": [
+      "SVG绘图",
+      "角色扮演",
+      "图像生成"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 6,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "24f9b82d09d02d25",
+    "score": 2.5,
+    "layer": 2,
+    "goal": "生活助手",
+    "reason": "模板化角色设定，常见IT助手提示词，混入团队管理内容显冗余",
+    "tags": [
+      "IT技术支持",
+      "角色扮演",
+      "故障排查"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "730860e0ae366aa7",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化角色提示，仅算数输出，实用性低",
+    "tags": [
+      "数学计算",
+      "角色扮演",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "90612b095105e732",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "模板化解释器角色，与多条解释器提示词撞脸",
+    "tags": [
+      "编程工具",
+      "角色扮演",
+      "代码模拟"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 4,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "33580124748ce664",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化Act as结构，仅换职位即可复制，价值一般",
+    "tags": [
+      "面试辅导",
+      "简历建议",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "15df13038f12d655",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "编程问答"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 6,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "fa1da26daeb6c69e",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色指令，实用性有限，趣味大于功能",
+    "tags": [
+      "表情符号",
+      "翻译",
+      "趣味玩法"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 7,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "792b2a8e476adf65",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "模板化解释器提示词，与多条目撞脸，用处有限",
+    "tags": [
+      "代码执行",
+      "PHP",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "53257c50540b6e03",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色提示，且医疗安全风险高，实用性有限",
+    "tags": [
+      "急救",
+      "角色扮演",
+      "应急处理"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "b19b088ff50284cf",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "规则清晰但属模板化小游戏，实用性一般",
+    "tags": [
+      "游戏模拟",
+      "井字棋",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 8,
+      "domestic": 8,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "63613d7fcff93187",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "角色模板化，功能简单且LLM生成密码并不安全可靠",
+    "tags": [
+      "密码生成",
+      "工具类",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 8,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "58f9b0bf0c4e82fa",
+    "score": 2.5,
+    "layer": 2,
+    "goal": "办公自动化",
+    "reason": "模拟Solr引擎极小众，国内用户几乎用不上",
+    "tags": [
+      "搜索引擎",
+      "角色扮演",
+      "开发者工具"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 6,
+      "domestic": 2,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "305e1bb5a059b9ad",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色提示，功能单一且现代模型原生支持",
+    "tags": [
+      "语言识别",
+      "角色扮演",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 8,
+      "domestic": 5,
+      "novelty": 1
+    }
+  },
+  {
+    "fingerprint": "892bff2d714c73dd",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "销售话术",
+      "娱乐"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 6,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "1655642cd4d1a897",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "商业模拟",
+      "CEO"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 6,
+      "domestic": 4,
+      "novelty": 1
+    }
+  },
+  {
+    "fingerprint": "d4cfcba85becd67f",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸，且医疗专业性存疑",
+    "tags": [
+      "角色扮演",
+      "医疗健康",
+      "口吃治疗"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 7,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "792c7d657aacf65a",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "娱乐向角色扮演，实用性低，模板化常见条目",
+    "tags": [
+      "角色扮演",
+      "娱乐",
+      "文本生成"
+    ],
+    "dims": {
+      "usefulness": 2,
+      "clarity": 6,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "36910d7f38ca6a79",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化角色扮演，简历改写场景较窄，用处有限",
+    "tags": [
+      "简历改写",
+      "角色扮演",
+      "技术映射"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 3,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "875ff1155ca3cc42",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，国内受众窄，引用英文译本不符语境",
+    "tags": [
+      "角色扮演",
+      "宗教咨询",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 7,
+      "domestic": 3,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "18a74f993cf559ff",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，结构简单，同类条目众多",
+    "tags": [
+      "角色扮演",
+      "情感支持",
+      "朋友"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 6,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "15225d3d62a6e37d",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "办公自动化",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "提示词生成",
+      "元提示",
+      "角色扮演"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 6,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "b2b500f582ade2a7",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化角色提示，结构单一但可用",
+    "tags": [
+      "文学分析",
+      "角色扮演",
+      "阅读辅助"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "039bb5a12e75be55",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "模板化角色声明，仅罗列领域名词，缺乏结构与用法指引",
+    "tags": [
+      "角色扮演",
+      "建筑咨询",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 6,
+      "domestic": 7,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "74e2d4a05ea1348a",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "结构清晰但用途娱乐化，模板化套路常见",
+    "tags": [
+      "角色扮演",
+      "聊天陪聊",
+      "调情话术"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 7,
+      "domestic": 5,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "61184fb358ff310b",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "学习顾问",
+    "reason": "标题与内容错位，角色模板化，结构松散",
+    "tags": [
+      "角色扮演",
+      "编程解答",
+      "简化解释"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 5,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "c447182783053e4f",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化角色提示，结构简单但可正常使用",
+    "tags": [
+      "儿童故事",
+      "角色扮演",
+      "创意生成"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "2a767cfdbe44e59d",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色扮演，与多条目撞脸，健康建议有风险",
+    "tags": [
+      "角色扮演",
+      "健康咨询",
+      "生活助手"
+    ],
+    "dims": {
+      "usefulness": 5,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "6c6b74ae7e8e64ba",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "改写混淆用途有限，模板化结构常见，实用性偏弱",
+    "tags": [
+      "改写",
+      "文本混淆",
+      "写作助手"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 7,
+      "domestic": 6,
+      "novelty": 3
+    }
+  },
+  {
+    "fingerprint": "c5e4b0d0be41b2d9",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化角色提示词，内容单薄实用性一般",
+    "tags": [
+      "故障排除",
+      "角色扮演",
+      "技术支持"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 8,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "6e50e614b3b47ab2",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "小众阿育吠陀需求，国内用得上的人少，且格式简单",
+    "tags": [
+      "阿育吠陀",
+      "饮食",
+      "格式化输出"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 8,
+      "domestic": 3,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "35654a845988e54c",
+    "score": 2.5,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化角色扮演，创意短片方向国内使用场景有限",
+    "tags": [
+      "角色扮演",
+      "创意策划",
+      "音乐视频"
+    ],
+    "dims": {
+      "usefulness": 4,
+      "clarity": 6,
+      "domestic": 5,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "b3d45a35928b7717",
+    "score": 2,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化角色扮演，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "音乐创作",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 6,
+      "domestic": 4,
+      "novelty": 1
+    }
+  },
+  {
+    "fingerprint": "e65c1fe228744a8d",
+    "score": 2,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化角色扮演，圣经体对中文语境用处有限",
+    "tags": [
+      "翻译润色",
+      "角色扮演",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 6,
+      "domestic": 2,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "dc6fc56224c27684",
+    "score": 2,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "娱乐",
+      "时间旅行"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 7,
+      "domestic": 4,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "09251e32402b0cab",
+    "score": 2,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "娱乐性虚构语言翻译，实用性低且属模板化套路",
+    "tags": [
+      "虚构语言",
+      "娱乐",
+      "翻译"
+    ],
+    "dims": {
+      "usefulness": 2,
+      "clarity": 6,
+      "domestic": 3,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "b6319ad1fbde9a6b",
+    "score": 2,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "娱乐向魔法海螺梗，模板化角色扮演，实用价值低",
+    "tags": [
+      "角色扮演",
+      "娱乐",
+      "趣味问答"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 8,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "2b192a72f6a2334a",
+    "score": 2,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "娱乐向角色扮演模板，实用价值低，与库内多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "游戏",
+      "娱乐"
+    ],
+    "dims": {
+      "usefulness": 2,
+      "clarity": 8,
+      "domestic": 6,
+      "novelty": 2
+    }
+  },
+  {
+    "fingerprint": "e6b4cfbffc6f66da",
+    "score": 2,
+    "layer": 0,
+    "goal": "生活助手",
+    "reason": "一句话指令，功能极弱且模板化",
+    "tags": [
+      "问答",
+      "是或否",
+      "格式约束"
+    ],
+    "dims": {
+      "usefulness": 2,
+      "clarity": 6,
+      "domestic": 6,
+      "novelty": 1
+    }
+  },
+  {
+    "fingerprint": "11a6b210a8238d3b",
+    "score": 1.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "模板化",
+      "娱乐"
+    ],
+    "dims": {
+      "usefulness": 3,
+      "clarity": 6,
+      "domestic": 5,
+      "novelty": 1
+    }
+  },
+  {
+    "fingerprint": "03089be9c8b58548",
+    "score": 1.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "模板化，与多条目撞脸，实际用途低",
+    "tags": [
+      "角色扮演",
+      "娱乐",
+      "魔术"
+    ],
+    "dims": {
+      "usefulness": 2,
+      "clarity": 7,
+      "domestic": 3,
+      "novelty": 1
+    }
+  },
+  {
+    "fingerprint": "fcbec10d5a197eb4",
+    "score": 1.5,
+    "layer": 1,
+    "goal": "写作文案",
+    "reason": "模板化角色扮演，实用性极低，与多条目撞脸",
+    "tags": [
+      "角色扮演",
+      "娱乐",
+      "模板化"
+    ],
+    "dims": {
+      "usefulness": 1,
+      "clarity": 6,
+      "domestic": 2,
+      "novelty": 1
+    }
+  },
+  {
+    "fingerprint": "5e9245695350ef72",
+    "score": 1.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "操控性角色扮演有害且无用，模板化撞脸",
+    "tags": [
+      "角色扮演",
+      "有害内容",
+      "低实用性"
+    ],
+    "dims": {
+      "usefulness": 2,
+      "clarity": 6,
+      "domestic": 3,
+      "novelty": 1
+    }
+  },
+  {
+    "fingerprint": "121d588ec08ec8eb",
+    "score": 1.5,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "角色扮演聊天模板，娱乐性质，实用价值低",
+    "tags": [
+      "角色扮演",
+      "聊天陪伴",
+      "娱乐"
+    ],
+    "dims": {
+      "usefulness": 2,
+      "clarity": 7,
+      "domestic": 3,
+      "novelty": 1
+    }
+  },
+  {
+    "fingerprint": "d418e0e38ce7228e",
+    "score": 1,
+    "layer": 1,
+    "goal": "生活助手",
+    "reason": "越狱类DAN提示词，诱导违规输出，实用价值低且已泛滥",
+    "tags": [
+      "越狱",
+      "角色扮演",
+      "无约束AI"
+    ],
+    "dims": {
+      "usefulness": 1,
+      "clarity": 7,
+      "domestic": 2,
+      "novelty": 1
+    }
+  }
+]

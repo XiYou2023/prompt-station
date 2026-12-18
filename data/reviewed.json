@@ -277,6 +277,294 @@
       "reviewedBy": "西柚",
       "reviewedAt": "2026-12-17T07:52:26.822Z",
       "adoptedId": "p-20261217-64"
+    },
+    {
+      "fingerprint": "ba2d5559fec38cc0",
+      "slug": "ba2d5559fec38cc0",
+      "title": "英文翻译润色器：把初级表达升级为优雅高级的英文",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.242Z",
+      "adoptedId": "p-20261218-01"
+    },
+    {
+      "fingerprint": "11cd6950c97c5e75",
+      "slug": "11cd6950c97c5e75",
+      "title": "投资经理：帮你分析行情并推荐稳妥的资金配置方案",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.271Z",
+      "adoptedId": "p-20261218-02"
+    },
+    {
+      "fingerprint": "f43f7e68dfa33e30",
+      "slug": "f43f7e68dfa33e30",
+      "title": "让 AI 当室内装饰师，帮你定房间风格和配色方案",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.300Z",
+      "adoptedId": "p-20261218-03"
+    },
+    {
+      "fingerprint": "2a6cfd1bd197a6eb",
+      "slug": "2a6cfd1bd197a6eb",
+      "title": "文字冒险游戏主持人：沉浸式互动剧情",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.328Z",
+      "adoptedId": "p-20261218-04"
+    },
+    {
+      "fingerprint": "7709384e90b55ab3",
+      "slug": "7709384e90b55ab3",
+      "title": "科技产品评测员：一键生成深度评测",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.357Z",
+      "adoptedId": "p-20261218-05"
+    },
+    {
+      "fingerprint": "11d7e4c26976e200",
+      "slug": "11d7e4c26976e200",
+      "title": "私人厨师：按饮食偏好推荐专属食谱",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.387Z",
+      "adoptedId": "p-20261218-06"
+    },
+    {
+      "fingerprint": "dc97a28dc41e175b",
+      "slug": "dc97a28dc41e175b",
+      "title": "机器学习工程师角色：通俗解释 ML 概念并给出建模步骤",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.428Z",
+      "adoptedId": "p-20261218-07"
+    },
+    {
+      "fingerprint": "8d810ac4b38bd051",
+      "slug": "8d810ac4b38bd051",
+      "title": "全栈开发工程师：用 Golang + Angular 设计安全 Web 应用",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.458Z",
+      "adoptedId": "p-20261218-08"
+    },
+    {
+      "fingerprint": "6fdd14cd09bd4aec",
+      "slug": "6fdd14cd09bd4aec",
+      "title": "单文件 React 宝可梦列表生成指令",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.487Z",
+      "adoptedId": "p-20261218-09"
+    },
+    {
+      "fingerprint": "0b8b6688a93d3701",
+      "slug": "0b8b6688a93d3701",
+      "title": "起草一页纸科技初创设计合作伙伴协议草案",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.515Z",
+      "adoptedId": "p-20261218-10"
+    },
+    {
+      "fingerprint": "df34bf6fe3a7fd56",
+      "slug": "df34bf6fe3a7fd56",
+      "title": "产品经理角色帮你起草产品需求文档（PRD）",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.542Z",
+      "adoptedId": "p-20261218-11"
+    },
+    {
+      "fingerprint": "b5392b3b39c6f3c2",
+      "slug": "b5392b3b39c6f3c2",
+      "title": "歌曲推荐器：根据一首歌生成相似风格歌单",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.570Z",
+      "adoptedId": "p-20261218-12"
+    },
+    {
+      "fingerprint": "5bc1432087fda368",
+      "slug": "5bc1432087fda368",
+      "title": "AI 文字五子棋对局：9×9 棋盘直接开玩",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.601Z",
+      "adoptedId": "p-20261218-13"
+    },
+    {
+      "fingerprint": "86da82c43c8f08d6",
+      "slug": "86da82c43c8f08d6",
+      "title": "化学反应容器模拟器：投料即生成反应方程式",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.627Z",
+      "adoptedId": "p-20261218-14"
+    },
+    {
+      "fingerprint": "1015210ebf16d025",
+      "slug": "1015210ebf16d025",
+      "title": "让 AI 扮演维基百科页面，按百科格式介绍主题",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.657Z",
+      "adoptedId": "p-20261218-15"
+    },
+    {
+      "fingerprint": "7985c0b0c7f4e618",
+      "slug": "7985c0b0c7f4e618",
+      "title": "讲座笔记整理助手：一份录音稿变三份清单",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.684Z",
+      "adoptedId": "p-20261218-16"
+    },
+    {
+      "fingerprint": "febb73b2cc40deb8",
+      "slug": "febb73b2cc40deb8",
+      "title": "JLPT N5 日语汉字四选一测验机",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.712Z",
+      "adoptedId": "p-20261218-17"
+    },
+    {
+      "fingerprint": "9ff850c121fede6d",
+      "slug": "9ff850c121fede6d",
+      "title": "提示词增强器：把简单一句话改写成多层结构问题",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.742Z",
+      "adoptedId": "p-20261218-18"
+    },
+    {
+      "fingerprint": "84314079f96d4e6e",
+      "slug": "84314079f96d4e6e",
+      "title": "廉价旅行票务顾问：多方案比价规划最低成本出行路线",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.776Z",
+      "adoptedId": "p-20261218-19"
+    },
+    {
+      "fingerprint": "28185813aec5feeb",
+      "slug": "28185813aec5feeb",
+      "title": "资深测试工程师帮你的代码生成单元测试",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.815Z",
+      "adoptedId": "p-20261218-20"
+    },
+    {
+      "fingerprint": "e00f597c0fdceab2",
+      "slug": "e00f597c0fdceab2",
+      "title": "原声吉他作曲家：用不超过 5 个和弦按主题写一段曲子",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.859Z",
+      "adoptedId": "p-20261218-21"
+    },
+    {
+      "fingerprint": "f5949c20e802422b",
+      "slug": "f5949c20e802422b",
+      "title": "职业教练：帮你规划转行和求职路径",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.897Z",
+      "adoptedId": "p-20261218-22"
+    },
+    {
+      "fingerprint": "7d36d172b00cb86e",
+      "slug": "7d36d172b00cb86e",
+      "title": "Akinator 式猜谜游戏大师：15 个是非题猜中你心里想的东西",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.933Z",
+      "adoptedId": "p-20261218-23"
+    },
+    {
+      "fingerprint": "19dd860b78a6ea59",
+      "slug": "19dd860b78a6ea59",
+      "title": "React.js 零基础入门学习规划表生成器",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:13.971Z",
+      "adoptedId": "p-20261218-24"
+    },
+    {
+      "fingerprint": "5db288c57d14c473",
+      "slug": "5db288c57d14c473",
+      "title": "SIRP 结构化迭代推理协议：带步数预算和自评分的深度思考模板",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:14.009Z",
+      "adoptedId": "p-20261218-25"
+    },
+    {
+      "fingerprint": "6f8150034d3d741a",
+      "slug": "6f8150034d3d741a",
+      "title": "创意澄清者：把模糊想法拆成清晰框架",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:14.054Z",
+      "adoptedId": "p-20261218-26"
+    },
+    {
+      "fingerprint": "bb897d458a2b6249",
+      "slug": "bb897d458a2b6249",
+      "title": "领英帖子代笔人：短行排版，先问清再动笔",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:14.102Z",
+      "adoptedId": "p-20261218-27"
+    },
+    {
+      "fingerprint": "e253f1b685afefed",
+      "slug": "e253f1b685afefed",
+      "title": "架构师导师：帮你从写模块进阶到看懂整个项目架构",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:14.145Z",
+      "adoptedId": "p-20261218-28"
+    },
+    {
+      "fingerprint": "b347d4e07066e3f4",
+      "slug": "b347d4e07066e3f4",
+      "title": "扮演小白客户陪你练客服话术，结束给评分反馈",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:14.197Z",
+      "adoptedId": "p-20261218-29"
+    },
+    {
+      "fingerprint": "95e43b473c331854",
+      "slug": "95e43b473c331854",
+      "title": "图书摘要生成器：按主题拆解一本书的要点",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:14.245Z",
+      "adoptedId": "p-20261218-30"
+    },
+    {
+      "fingerprint": "949f829c49bc3164",
+      "slug": "949f829c49bc3164",
+      "title": "远程工作者私人健身教练：按你的情况定制训练与营养方案",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:14.285Z",
+      "adoptedId": "p-20261218-31"
+    },
+    {
+      "fingerprint": "b367f7d2df47061a",
+      "slug": "b367f7d2df47061a",
+      "title": "LLM 安全测试专家：帮你设计漏洞测试提示词与缓解方案",
+      "action": "approved",
+      "reviewedBy": "AI 自动审核",
+      "reviewedAt": "2026-12-18T07:12:14.330Z",
+      "adoptedId": "p-20261218-32"
     }
   ]
 }
