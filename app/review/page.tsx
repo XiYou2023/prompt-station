@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import ReviewClient from "./ReviewClient";
 import { buildQueue, reviewEnabled } from "@/lib/review-server";
 import { warmPrefill } from "@/lib/prefill";
-import { getPrompt } from "@/lib/prompts";
+import { getPrompt, prompts } from "@/lib/prompts";
 import type { PromptCard } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -36,5 +36,7 @@ export default async function ReviewPage() {
       warmPrefill(item, item.score !== undefined ? { score: item.score, reason: item.reason } : undefined);
     }
   }
-  return <ReviewClient days={days} compareCards={compareCards} />;
+  // 已经由 auto-approve 上架、但字段还没人工确认的卡片单独列出来，供人工复核。
+  const pendingCards = prompts.filter((p) => p.needsReview?.length);
+  return <ReviewClient days={days} compareCards={compareCards} pendingCards={pendingCards} />;
 }

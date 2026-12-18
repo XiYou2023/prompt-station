@@ -55,6 +55,21 @@ function draftOf(item: QueueItem): Draft {
   };
 }
 
+function draftFromCard(card: PromptCard): Draft {
+  return {
+    title: card.title,
+    oneLiner: card.oneLiner,
+    layer: card.layer,
+    goal: card.goal,
+    tags: card.tags.join("，"),
+    before: card.before,
+    after: card.after,
+    whyItWorks: card.whyItWorks.join("\n"),
+    pitfalls: card.pitfalls.join("\n"),
+    score: card.score.toFixed(1),
+  };
+}
+
 function splitLines(text: string): string[] {
   return text
     .split("\n")
@@ -62,12 +77,216 @@ function splitLines(text: string): string[] {
     .filter(Boolean);
 }
 
-export default function ReviewClient({ days, compareCards }: { days: QueueDay[]; compareCards: PromptCard[] }) {
+function PendingCardEditor({
+  card,
+  draft,
+  open,
+  busy,
+  onChange,
+  onToggle,
+  onConfirm,
+}: {
+  card: PromptCard;
+  draft: Draft | undefined;
+  open: boolean;
+  busy: boolean;
+  onChange: (patch: Partial<Draft>) => void;
+  onToggle: () => void;
+  onConfirm: () => void;
+}) {
+  const d = draft ?? draftFromCard(card);
+  return (
+    <article className="card" style={{ marginTop: 16 }}>
+      <div className="card-body">
+        <div className="card-tags">
+          <span className="tag-chip" style={{ background: "var(--brand)", color: "#fff" }}>
+            待人工确认
+          </span>
+          <span className="tag-chip">待确认：{card.needsReview?.join("、")}</span>
+          <span className="tag-chip">L{card.layer}</span>
+          <span className="tag-chip">{card.goal}</span>
+          <span className="tag-chip">AI 评分 {card.score.toFixed(1)}</span>
+        </div>
+        <h3 className="card-title">{card.title}</h3>
+        <div className="kv">
+          <code>{card.id}</code> · 指纹 <code>{card.slug ?? "（无）"}</code>
+        </div>
+        {open ? (
+          <div style={{ marginTop: 14 }}>
+            <div className="kv" style={{ marginBottom: 10 }}>
+              核对并修改以下字段（当前标记待确认的是：{card.needsReview?.join("、")}），确认后清除「待人工确认」标记。
+            </div>
+            <div className="filter-row">
+              <label className="filter-label" htmlFor={`pending-title-${card.id}`}>
+                标题
+              </label>
+              <input
+                id={`pending-title-${card.id}`}
+                className="search-box"
+                value={d.title}
+                onChange={(e) => onChange({ title: e.target.value })}
+              />
+            </div>
+            <div className="filter-row">
+              <label className="filter-label" htmlFor={`pending-oneliner-${card.id}`}>
+                一句话说清能帮你干什么
+              </label>
+              <input
+                id={`pending-oneliner-${card.id}`}
+                className="search-box"
+                value={d.oneLiner}
+                onChange={(e) => onChange({ oneLiner: e.target.value })}
+              />
+            </div>
+            <div className="filter-row">
+              <label className="filter-label" htmlFor={`pending-goal-${card.id}`}>
+                目标分类
+              </label>
+              <select
+                id={`pending-goal-${card.id}`}
+                className="search-box"
+                value={d.goal}
+                onChange={(e) => onChange({ goal: e.target.value as PromptCard["goal"] })}
+              >
+                {GOALS.map((g) => (
+                  <option key={g.key} value={g.key}>
+                    {g.emoji} {g.key}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="filter-row">
+              <label className="filter-label" htmlFor={`pending-layer-${card.id}`}>
+                层级
+              </label>
+              <select
+                id={`pending-layer-${card.id}`}
+                className="search-box"
+                value={String(d.layer)}
+                onChange={(e) => onChange({ layer: Number(e.target.value) as PromptCard["layer"] })}
+              >
+                {[0, 1, 2, 3, 4].map((n) => (
+                  <option key={n} value={n}>
+                    L{n}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="filter-row">
+              <label className="filter-label" htmlFor={`pending-before-${card.id}`}>
+                新手原话（before，必填）
+              </label>
+              <input
+                id={`pending-before-${card.id}`}
+                className="search-box"
+                value={d.before}
+                onChange={(e) => onChange({ before: e.target.value })}
+              />
+            </div>
+            <div className="filter-row">
+              <label className="filter-label" htmlFor={`pending-pitfalls-${card.id}`}>
+                踩坑（pitfalls，一行一条，必填）
+              </label>
+              <textarea
+                id={`pending-pitfalls-${card.id}`}
+                className="search-box"
+                rows={3}
+                value={d.pitfalls}
+                onChange={(e) => onChange({ pitfalls: e.target.value })}
+              />
+            </div>
+            <div className="filter-row">
+              <label className="filter-label" htmlFor={`pending-after-${card.id}`}>
+                改写后的提示词（after）
+              </label>
+              <textarea
+                id={`pending-after-${card.id}`}
+                className="search-box"
+                rows={10}
+                value={d.after}
+                onChange={(e) => onChange({ after: e.target.value })}
+              />
+            </div>
+            <div className="filter-row">
+              <label className="filter-label" htmlFor={`pending-why-${card.id}`}>
+                为什么有效（whyItWorks，一行一条）
+              </label>
+              <textarea
+                id={`pending-why-${card.id}`}
+                className="search-box"
+                rows={3}
+                value={d.whyItWorks}
+                onChange={(e) => onChange({ whyItWorks: e.target.value })}
+              />
+            </div>
+            <div className="filter-row">
+              <label className="filter-label" htmlFor={`pending-tags-${card.id}`}>
+                标签（逗号分隔，最多 4 个）
+              </label>
+              <input
+                id={`pending-tags-${card.id}`}
+                className="search-box"
+                value={d.tags}
+                onChange={(e) => onChange({ tags: e.target.value })}
+              />
+            </div>
+            <div className="filter-row">
+              <label className="filter-label" htmlFor={`pending-score-${card.id}`}>
+                评分（0-5）
+              </label>
+              <input
+                id={`pending-score-${card.id}`}
+                className="search-box"
+                type="number"
+                min={0}
+                max={5}
+                step={0.1}
+                value={d.score}
+                onChange={(e) => onChange({ score: e.target.value })}
+              />
+            </div>
+            <div className="kv" style={{ marginTop: 6 }}>
+              待确认字段：{card.needsReview?.join("、")}；修改完成后点「确认无误」。
+            </div>
+          </div>
+        ) : (
+          <pre className="prompt-box" style={{ marginTop: 10 }}>
+            {card.after}
+          </pre>
+        )}
+        <div className="copy-bar" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <button className="btn" type="button" onClick={onToggle}>
+            {open ? "收起" : "复核并确认"}
+          </button>
+          {open ? (
+            <button className="btn" type="button" disabled={busy} onClick={onConfirm}>
+              确认无误
+            </button>
+          ) : null}
+          <a className="source-link" href={`/prompt/${card.id}`} target="_blank" rel="noreferrer">
+            查看线上详情页 ↗
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export default function ReviewClient({
+  days,
+  compareCards,
+  pendingCards,
+}: {
+  days: QueueDay[];
+  compareCards: PromptCard[];
+  pendingCards: PromptCard[];
+}) {
   const [reviewer, setReviewer] = useState("");
   const [token, setToken] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [done, setDone] = useState<Record<string, "approved" | "rejected" | "updated" | "replaced">>({});
+  const [pendingConfirmed, setPendingConfirmed] = useState<Record<string, boolean>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [confirmNew, setConfirmNew] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
@@ -418,6 +637,59 @@ export default function ReviewClient({ days, compareCards }: { days: QueueDay[];
     }
   }
 
+  function togglePending(card: PromptCard) {
+    const key = `card:${card.id}`;
+    setToast("");
+    const willOpen = open !== key;
+    setOpen(willOpen ? key : null);
+    if (willOpen && !drafts[key]) {
+      setDrafts((prev) => (prev[key] ? prev : { ...prev, [key]: draftFromCard(card) }));
+    }
+  }
+
+  async function confirmPending(card: PromptCard) {
+    if (!ready) {
+      setToast("先填审核人和口令");
+      return;
+    }
+    const key = `card:${card.id}`;
+    const d = drafts[key] ?? draftFromCard(card);
+    const problem = draftProblem(d);
+    if (problem) {
+      setToast(problem);
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch("/api/review/confirm", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-review-token": token.trim() },
+        body: JSON.stringify({
+          id: card.id,
+          reviewedBy: reviewer.trim(),
+          title: d.title,
+          oneLiner: d.oneLiner,
+          layer: d.layer,
+          goal: d.goal,
+          tags: d.tags.split(/[,，、\s]+/).filter(Boolean),
+          before: d.before,
+          after: d.after,
+          whyItWorks: splitLines(d.whyItWorks),
+          pitfalls: splitLines(d.pitfalls),
+          score: d.score ? Number(d.score) : undefined,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      setPendingConfirmed((prev) => ({ ...prev, [card.id]: true }));
+      setToast(`已人工确认 ${card.id}，待人工确认标记已清除`);
+    } catch (e) {
+      setToast(`失败：${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <main className="wrap">
       <section className="section">
@@ -431,6 +703,32 @@ export default function ReviewClient({ days, compareCards }: { days: QueueDay[];
           </div>
           <div className="result-count">{queue.length} 条待审</div>
         </div>
+
+        {pendingCards.filter((card) => !pendingConfirmed[card.id]).length > 0 ? (
+          <div style={{ marginTop: 16 }}>
+            <div className="side-card">
+              <h3>待人工确认（{pendingCards.filter((card) => !pendingConfirmed[card.id]).length} 条）</h3>
+              <p className="kv" style={{ margin: "4px 0 0" }}>
+                这些卡片已由 auto-approve 自动上架，但 AI 代填的字段还需要人工复核。
+                点开卡片核对或修改内容，点「确认无误」后就会清除「待人工确认」标记。
+              </p>
+            </div>
+            {pendingCards
+              .filter((card) => !pendingConfirmed[card.id])
+              .map((card) => (
+                <PendingCardEditor
+                  key={card.id}
+                  card={card}
+                  draft={drafts[`card:${card.id}`]}
+                  open={open === `card:${card.id}`}
+                  busy={busy}
+                  onChange={(patch) => setDraft(`card:${card.id}`, patch)}
+                  onToggle={() => togglePending(card)}
+                  onConfirm={() => void confirmPending(card)}
+                />
+              ))}
+          </div>
+        ) : null}
 
         <div className="side-card" style={{ marginTop: 16 }}>
           <h3>先选语言，再逐条过</h3>

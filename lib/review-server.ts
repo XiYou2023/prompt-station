@@ -1077,6 +1077,119 @@ export function reject(input: { fingerprint: string; reviewedBy: string }): { ok
   }
 }
 
+export interface ConfirmInput {
+  /** 要复核的卡片 id（lib/prompts.ts 里的 id） */
+  id: string;
+  reviewedBy: string;
+  title?: string;
+  oneLiner?: string;
+  layer?: Layer;
+  goal?: Goal;
+  tags?: string[];
+  before?: string;
+  after?: string;
+  whyItWorks?: string[];
+  pitfalls?: string[];
+  models?: ModelKey[];
+  score?: number;
+}
+
+/** 人工复核已上架卡片（needsReview）时的请求体校验 */
+export function parseConfirmInput(raw: unknown): { ok: true; value: ConfirmInput } | { ok: false; error: string } {
+  if (!isRecord(raw)) return { ok: false, error: "请求体必须是 JSON 对象" };
+  if (typeof raw.id !== "string" || !raw.id.trim()) return { ok: false, error: "缺少 id：要复核哪张卡？" };
+  const base = parseApproveInput({ ...raw, fingerprint: raw.id });
+  if (!base.ok) return base;
+  const v = base.value;
+  const value: ConfirmInput = { id: v.fingerprint, reviewedBy: v.reviewedBy };
+  if (v.title !== undefined) value.title = v.title;
+  if (v.oneLiner !== undefined) value.oneLiner = v.oneLiner;
+  if (v.layer !== undefined) value.layer = v.layer;
+  if (v.goal !== undefined) value.goal = v.goal;
+  if (v.tags !== undefined) value.tags = v.tags;
+  if (v.before !== undefined) value.before = v.before;
+  if (v.after !== undefined) value.after = v.after;
+  if (v.whyItWorks !== undefined) value.whyItWorks = v.whyItWorks;
+  if (v.pitfalls !== undefined) value.pitfalls = v.pitfalls;
+  if (v.models !== undefined) value.models = v.models;
+  if (v.score !== undefined) value.score = v.score;
+  return { ok: true, value };
+}
+
+/** 人工复核自动上架的卡片：原地更新内容、写回人工审稿人并清掉 needsReview 标记 */
+export function confirmCard(
+  input: ConfirmInput,
+): { ok: true; card: PromptCard; backupFiles: string[] } | { ok: false; error: string } {
+  try {
+    return withReviewLock(() => {
+      if (!input.reviewedBy?.trim()) return { ok: false, error: "缺少审核人：reviewedBy 必填" };
+      const oldCard = getPrompt(input.id.trim());
+      if (!oldCard) return { ok: false, error: `找不到卡片 ${input.id}` };
+      if ((oldCard.reviewStatus ?? "approved") !== "approved") {
+        return { ok: false, error: `卡片 ${oldCard.id} 当前不是上架状态，不能复核确认` };
+      }
+      if (!oldCard.needsReview?.length) {
+        return { ok: false, error: `卡片 ${oldCard.id} 没有待人工确认的字段` };
+      }
+
+      const before = typeof input.before === "string" && input.before.trim() ? input.before.trim() : oldCard.before.trim();
+      if (!before) return { ok: false, error: "新手原话（before）必填才能确认" };
+      const pitfalls = Array.isArray(input.pitfalls)
+        ? input.pitfalls.map((s) => s.trim()).filter(Boolean)
+        : oldCard.pitfalls;
+      if (pitfalls.length === 0) return { ok: false, error: "踩坑（pitfalls）至少写一条才能确认" };
+      const title = typeof input.title === "string" && input.title.trim() ? input.title.trim() : oldCard.title;
+      const oneLiner = typeof input.oneLiner === "string" && input.oneLiner.trim() ? input.oneLiner.trim() : oldCard.oneLiner;
+      const after = typeof input.after === "string" && input.after.trim() ? input.after.trim() : oldCard.after;
+      const layer = typeof input.layer === "number" ? input.layer : oldCard.layer;
+      const goal = input.goal && GOALS.includes(input.goal) ? input.goal : oldCard.goal;
+      const tags = Array.isArray(input.tags)
+        ? input.tags.map((t) => t.trim()).filter(Boolean).slice(0, 4)
+        : oldCard.tags;
+      const whyItWorks = Array.isArray(input.whyItWorks)
+        ? input.whyItWorks.map((s) => s.trim()).filter(Boolean)
+        : oldCard.whyItWorks;
+      const models = Array.isArray(input.models) && input.models.length
+        ? input.models.filter((m) => MODELS.includes(m))
+        : oldCard.models;
+      const score = typeof input.score === "number" && Number.isFinite(input.score)
+        ? Math.round(Math.min(5, Math.max(0, input.score)) * 10) / 10
+        : oldCard.score;
+      const today = new Date().toISOString().slice(0, 10);
+      const reviewer = input.reviewedBy.trim();
+      const card: PromptCard = {
+        ...oldCard,
+        title,
+        oneLiner,
+        layer,
+        goal,
+        tags,
+        before,
+        after,
+        whyItWorks,
+        pitfalls,
+        models: models.length ? models : oldCard.models.length ? oldCard.models : ["deepseek"],
+        score,
+        reviewStatus: "approved",
+        reviewedBy: reviewer,
+        reviewedAt: today,
+      };
+      delete card.needsReview;
+
+      const src = fs.readFileSync(PROMPTS_FILE, "utf8");
+      const beforeCount = scanCardRanges(src).filter((r) => r.id).length;
+      const nextSrc = replaceCardSource(src, card);
+      const ranges = scanCardRanges(nextSrc).filter((r) => r.id);
+      if (ranges.length !== beforeCount) throw new Error("源码卡片数量校验失败");
+      if (ranges.filter((r) => r.id === card.id).length !== 1) throw new Error(`源码里 ${card.id} 不唯一`);
+      const backupFiles = writeFilesWithBackup([{ file: PROMPTS_FILE, content: nextSrc }]);
+      return { ok: true as const, card, backupFiles };
+    });
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
 /** 供前端判断「这条是不是已经在库里」，包括人工手写但带 provenance 的卡 */
 export function isAdopted(rawText: string): boolean {
   return adoptedFingerprints().has(fingerprint(rawText));
